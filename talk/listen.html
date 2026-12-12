@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как звучит KL3? · Kryptolang</title>
+  <style>
+    :root {
+      --paper: #faf8f0;
+      --ink: #171d1b;
+      --muted: #505b56;
+      --rule: #c4c7bc;
+      --teal: #005a57;
+      --red: #bc381e;
+      --serif: Georgia, "Times New Roman", serif;
+      font: clamp(16px, min(1.18vw, 1.86vh), 22px)/1.35 "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box }
+    body { width: min(91%, 86rem); margin: 0 auto; padding: 1.1rem 0 }
+    [hidden] { display: none !important }
+    h1, h2, p, fieldset, legend { margin: 0; padding: 0; border: 0 }
+    button, select { font: inherit; color: inherit; background: none; padding: 0; border: 0 }
+    button, select, summary, .role { cursor: pointer }
+    button, select, .role { touch-action: manipulation }
+    :focus-visible, .role:has(input:focus-visible) { outline: 3px solid var(--red); outline-offset: 3px }
+    .sr {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    .eyebrow {
+      font-size: .76rem; font-weight: 650; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .075em;
+    }
+    .brand, .masthead, .intro, .controls, .foot { display: flex; align-items: center }
+    .masthead, .intro, .foot { justify-content: space-between; gap: .75rem }
+    .masthead { padding-bottom: .65rem; border-bottom: 1px solid var(--ink) }
+    .brand { gap: .65rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase }
+    .seal { width: 2.7rem; color: var(--teal) }
+    .intro { padding: 1.05rem 0 1.25rem }
+    h1 { font: normal 3.65rem/1.04 var(--serif); letter-spacing: -.042em }
+    h1 span { color: var(--red) }
+    .intro p { color: var(--muted); margin-top: .35rem; font-size: 1rem }
+    .all {
+      background: var(--teal); color: white; font-weight: 600; min-width: 15rem;
+      display: flex; align-items: center; justify-content: center; gap: .7rem;
+      min-height: 3.25rem; padding: .6rem 1rem; border-radius: .2rem; flex-shrink: 0;
+    }
+    .all:hover { background: #063e3d }
+    .all[aria-pressed=true] { background: var(--red) }
+    .symbol { width: 1.25rem; height: 1.25rem; fill: currentColor; flex-shrink: 0 }
+    .controls {
+      border-block: 1px solid var(--ink); padding-top: .7rem;
+      gap: 2rem; align-items: stretch;
+    }
+    .source { width: 20%; display: flex; flex-direction: column; padding-bottom: .65rem }
+    .select-line { position: relative; display: inline-block; color: var(--teal) }
+    .select-line::after {
+      content: ""; position: absolute; right: .6rem; top: 43%; width: .43em; height: .43em;
+      border: solid currentColor; border-width: 0 .11em .11em 0; transform: rotate(45deg);
+      pointer-events: none;
+    }
+    select { appearance: none; padding: .2rem 1.8rem .25rem .25rem; min-height: 2.75rem; width: 100% }
+    .source .select-line {
+      flex: 1; display: flex; background: #e6eee8; font: bold 1.8rem/1.15 var(--serif);
+      margin-top: .35rem; border-bottom: 2px solid var(--teal);
+    }
+    .source .select-line::after { right: 1rem; top: 34% }
+    #lemma { padding-inline: .75rem 2.1rem }
+    fieldset { min-width: 0; flex: 1 }
+    .roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .25rem }
+    .role {
+      display: grid; text-align: center; padding: .2rem .25rem .45rem;
+      align-content: start; border-bottom: .25rem solid transparent;
+    }
+    .role span { font-size: .9rem; color: var(--muted) }
+    .role b { font: 1.65rem/1.15 var(--serif); overflow-wrap: anywhere }
+    .role:hover { background: #efefe6 }
+    .role:has(input:checked) { border-color: var(--teal) }
+    .role:has(input:checked) > * { font-weight: bold; color: var(--teal) }
+    .role:has(input:disabled) { opacity: .43; cursor: default }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left }
+    thead th { padding: 1.2rem 0 .55rem; border-bottom: 1px solid var(--ink) }
+    thead th:nth-child(1) { width: 25% }
+    thead th:nth-child(2) { width: 21% }
+    thead th:nth-child(3) { width: 28% }
+    thead th:nth-child(5) { width: 4.2rem }
+    tbody tr { border-bottom: 1px solid var(--rule) }
+    tbody tr:last-child { border-color: var(--ink) }
+    tbody tr.active { background: #e4eee8; box-shadow: inset .24rem 0 var(--teal) }
+    tbody th, tbody td { padding: .86rem .65rem .86rem 0; overflow-wrap: anywhere }
+    tbody th { position: relative; padding-left: 2.4rem; font-weight: 650; font-size: 1.12rem }
+    .number {
+      position: absolute; left: .35rem; top: 50%; transform: translateY(-50%);
+      font-size: .82rem; font-weight: 600; color: var(--teal); font-variant-numeric: tabular-nums;
+    }
+    .rule { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); max-width: 25em }
+    .word { font: 1.75rem/1.2 var(--serif) }
+    .syllables { font: 2.05rem/1.25 var(--serif); letter-spacing: .01em }
+    .dot { color: #78827b; padding-inline: .045em }
+    .strong { color: var(--red); font-weight: bold; border-bottom: .08em solid }
+    .ipa {
+      font: 1.39rem/1.2 "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+      color: var(--teal);
+    }
+    .playback { padding-right: .25rem; text-align: right }
+    .one {
+      display: inline-grid; place-items: center; width: 3rem; height: 3rem;
+      border-radius: 50%; color: var(--teal); border: 1.5px solid currentColor;
+    }
+    .one:hover, .one[aria-pressed=true] { background: var(--teal); color: white }
+    .foot { margin: .6rem 0 .95rem; color: var(--muted); font-size: .9rem }
+    .foot strong { color: var(--red); text-decoration: underline; text-underline-offset: .15em }
+    .error { padding: .7rem; color: #98290d; background: #fee7d7; margin-block: .6rem; overflow-wrap: anywhere }
+    .observation {
+      display: grid; align-items: center; grid-template-columns: 25% auto;
+      border-top: 2px solid var(--teal); padding: .7rem 0;
+    }
+    h2 { font: 1.5rem/1.1 var(--serif); color: var(--teal); padding-right: .5em }
+    #stress { font-weight: 650; border-bottom: 1px solid; padding-left: .1rem; min-height: 2.35rem }
+    #candidates { font-weight: 650 }
+    details { border-top: 1px solid var(--rule); padding: .65rem 0 }
+    summary { width: fit-content; color: var(--teal); font-weight: 600 }
+    .readings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-block: 1rem }
+    .readings b { display: block; margin-bottom: .2rem }
+    footer { border-top: 1px solid var(--rule); color: var(--muted); padding-top: .6rem; font-size: .95rem }
+    @media (max-height: 850px) and (min-width: 961px) {
+      body { width: 94%; padding: .55rem 0 }
+      .masthead { padding-bottom: .35rem }
+      .intro { padding: .65rem 0 .75rem }
+      h1 { font-size: 2.95rem }
+      .controls { padding-top: .45rem }
+      thead th { padding: .6rem 0 .35rem }
+      tbody th, tbody td { padding-block: .42rem }
+      .foot { margin: .45rem 0 .6rem }
+      .observation { padding: .5rem 0 }
+      details { padding: .45rem 0 }
+    }
+    @media (min-width: 961px) and (max-width: 1180px) {
+      body { width: 95% }
+      .source .select-line { font-size: 1.45rem }
+      .role b { font-size: 1.35rem }
+      .syllables { font-size: 1.75rem }
+      .word { font-size: 1.5rem }
+      .ipa { font-size: 1.18rem }
+      .intro p { font-size: .95rem }
+      .controls { gap: 1rem }
+    }
+    @media (max-width: 960px) {
+      body { width: 92% }
+      h1 { font-size: 2.65rem }
+      .all { min-width: 13rem }
+      .controls { flex-direction: column; gap: .4rem }
+      .source { flex-direction: row; align-items: center; gap: 1rem; width: 100% }
+      .source .select-line { margin-top: 0; font-size: 1.45rem }
+      .role b { font-size: 1.4rem }
+      table, tbody { display: block }
+      thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
+      tbody tr {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3.1rem;
+        align-items: center; column-gap: .35rem; row-gap: .45rem; padding: .8rem 0 .8rem .5rem;
+      }
+      tbody th, tbody td { padding: 0 }
+      tbody th { grid-column: 1/3; line-height: 1.3 }
+      .number { display: inline; position: static; margin-right: .65rem }
+      .rule { display: inline; margin-left: .7rem }
+      .word { font-size: 1.55rem }
+      .syllables { font-size: 1.75rem }
+      .ipa { grid-column: 1/3; font-size: 1.2rem }
+      .playback { grid-row: 1/4; grid-column: 3; padding-right: 0 }
+      .observation { display: block }
+      h2 { margin-bottom: .5rem }
+      .readings { grid-template-columns: 1fr 1fr }
+    }
+    @media (max-width: 660px) {
+      .intro { flex-direction: column; align-items: stretch; padding-block: .9rem }
+      h1 { font-size: clamp(2.2rem, 10vw, 3rem) }
+      .masthead .eyebrow { font-size: .66rem; text-align: right }
+      .brand { font-size: .85rem; gap: .4rem }
+      .seal { width: 2rem }
+      .all { min-height: 2.95rem }
+      .role span { font-size: .8rem }
+      .roles { grid-template-columns: 1fr 1fr; gap: .25rem }
+      .role:has(input:checked) { background: #e6eee8 }
+      .rule { display: block; margin: .15rem 0 0 }
+      .word, .syllables { grid-column: 1/3 }
+      .word { font: 1.05rem/1.2 "Segoe UI", Arial, sans-serif }
+      .syllables { font-size: 1.72rem }
+      .playback { grid-row: 1/5 }
+      .ipa { font-size: 1.08rem }
+      .keys { display: none }
+      .readings { grid-template-columns: 1fr }
+      .source { gap: .5rem }
+      .source > span:first-child { max-width: 40% }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <svg class="seal" viewBox="0 0 48 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <path d="M2 10v6m6-11v16m6-13v10m6-8v6m18-9v12m6-9v6"/>
+        <path d="M26 0v26m6-23v20" stroke="var(--red)"/>
+      </svg>
+      Kryptolang
+    </div>
+    <div class="eyebrow">Синтетическая речь</div>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Как звучит KL3<span>?</span></h1>
+        <p>Четыре фонетических профиля с одной демонстрационной фразой-паролем.</p>
+      </div>
+      <button id="all" type="button" class="all" hidden>
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path/></svg>
+        <span>Слушать подряд</span>
+      </button>
+    </div>
+    <noscript>Для выбора примеров и воспроизведения звука нужен JavaScript.</noscript>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div id="demo" hidden>
+      <div class="controls">
+        <label class="source" for="lemma">
+          <span class="eyebrow">Английская основа</span>
+          <span class="select-line"><select id="lemma" lang="en"></select></span>
+        </label>
+        <fieldset>
+          <legend class="eyebrow">Грамматическая форма</legend>
+          <div class="roles" id="roles"></div>
+        </fieldset>
+      </div>
+      <table>
+        <caption class="sr" id="caption" aria-live="polite"></caption>
+        <thead class="eyebrow">
+          <tr>
+            <th scope="col">Профиль</th>
+            <th scope="col">Слово KL3</th>
+            <th scope="col">Слоги и ударение</th>
+            <th scope="col">Транскрипция IPA</th>
+            <th scope="col"><span class="sr">Воспроизведение</span></th>
+          </tr>
+        </thead>
+        <tbody id="profiles"></tbody>
+      </table>
+      <div class="foot">
+        <p><strong>Ударный слог</strong> выделен цветом и подчёркнут.</p>
+        <p class="keys">1–4 — слушать профиль &nbsp;·&nbsp; Esc — остановить</p>
+      </div>
+      <section class="observation" aria-labelledby="question">
+        <h2 id="question">Что выдаёт ударение?</h2>
+        <p>
+          <label for="stress">Слышим ударение на</label>
+          <span class="select-line"><select id="stress"></select></span>
+          от начала слова. <span id="candidates" aria-live="polite"></span>
+        </p>
+      </section>
+      <details>
+        <summary>Как читать буквы в разных профилях</summary>
+        <div class="readings" id="readings"></div>
+      </details>
+      <p class="sr" role="status" id="status"></p>
+      <audio id="audio" preload="none"></audio>
+    </div>
+  </main>
+  <footer>Открытый перевод KL3 не защищает переписку.</footer>
+  <script src="examples.js"></script>
+  <script>
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const lemma = byId('lemma'), stress = byId('stress');
+    const all = byId('all'), audio = byId('audio'), error = byId('error');
+    const roles = [
+      ['base', 'Начальная'], ['past', 'Прошедшее время'],
+      ['ing', 'Форма на -ing'], ['third', '3-е лицо, ед. ч.']
+    ];
+    const playIcon = 'M6 3L21 12L6 21Z';
+    const queueIcon = 'M1 4H15V6H1ZM1 10H12V12H1ZM1 16H10V18H1ZM15 10L24 16L15 22Z';
+    const stopIcon = 'M5 5H19V19H5Z';
+    const examples = new Map(), choices = new Map(), rows = [];
+    let item, current = -1, sequence = false, generation = 0;
+
+    function append(parent, tag, className = '', text = '') {
+      const el = document.createElement(tag);
+      el.className = className;
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+
+    function showError(text) {
+      error.textContent = text;
+      error.hidden = !text;
+    }
+
+    function updateButtons() {
+      const playing = current !== -1;
+      all.setAttribute('aria-pressed', String(playing));
+      all.querySelector('path').setAttribute('d', playing ? stopIcon : queueIcon);
+      all.querySelector('span').textContent = playing
+        ? (sequence ? 'Стоп · ' + (current + 1) + ' из ' + rows.length : 'Остановить')
+        : 'Слушать подряд';
+      rows.forEach(({tr, button, profile}, i) => {
+        const active = i === current;
+        tr.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+        button.setAttribute('aria-label', (active ? 'Остановить' : 'Слушать') +
+          ' профиль «' + profile.name + '»');
+        button.querySelector('path').setAttribute('d', active ? stopIcon : playIcon);
+      });
+      byId('status').textContent = playing ? 'Звучит профиль «' + rows[current].profile.name + '»' : '';
+    }
+
+    function stop() {
+      generation++;
+      audio.onended = audio.onerror = null;
+      audio.pause();
+      current = -1;
+      sequence = false;
+      updateButtons();
+    }
+
+    function play(index, inSequence = false) {
+      stop();
+      showError('');
+      const token = generation;
+      const profile = rows[index].profile;
+      const file = item.variants[profile.id].audio;
+      const fail = err => {
+        if (token !== generation) return;
+        stop();
+        const reason = err?.name === 'NotAllowedError'
+          ? 'Браузер заблокировал звук. Нажмите кнопку у нужного профиля.'
+          : 'Проверьте файл «' + file + '» в папке с примерами.';
+        showError('Не удалось воспроизвести профиль «' + profile.name + '». ' + reason);
+      };
+      try {
+        const url = new URL(file, document.baseURI);
+        if (!url.href.startsWith(new URL('audio/', document.baseURI).href)) return fail();
+        current = index;
+        sequence = inSequence;
+        updateButtons();
+        audio.onerror = fail;
+        audio.onended = () => {
+          if (token !== generation) return;
+          if (sequence && index + 1 < rows.length) play(index + 1, true);
+          else stop();
+        };
+        audio.src = url.href;
+        audio.play().catch(fail);
+      } catch (err) {
+        fail(err);
+      }
+    }
+
+    function toggle(i) {
+      if (current === i) stop();
+      else play(i);
+    }
+
+    function showCandidates() {
+      const matching = rows.filter(({profile}) => item.variants[profile.id].stress === Number(stress.value));
+      const names = matching.map(({profile}) => '«' + profile.name + '»');
+      byId('candidates').textContent = 'Для «' + item.english + '» ' +
+        (matching.length === 1 ? 'подходит ' : 'подходят ') +
+        new Intl.ListFormat('ru').format(names) + '.';
+    }
+
+    function render() {
+      stop();
+      showError('');
+      const forms = examples.get(lemma.value);
+      const role = [...choices].find(([, choice]) => choice.input.checked)?.[0];
+      item = forms.get(role) || forms.values().next().value;
+      for (const [id, {input, english}] of choices) {
+        input.checked = id === item.role;
+        input.disabled = !forms.has(id);
+        english.textContent = forms.get(id)?.english || '—';
+      }
+      byId('caption').textContent = 'Произношение формы «' + item.english + '» в KL3';
+      const positions = new Map();
+      for (const {profile, word, parts, ipa} of rows) {
+        const v = item.variants[profile.id];
+        word.textContent = v.form;
+        ipa.textContent = v.ipa;
+        parts.replaceChildren();
+        v.syllables.forEach((s, i) => {
+          if (i) append(parts, 'span', 'dot', '·');
+          append(parts, 'span', i === v.stress ? 'strong' : '', s);
+        });
+        append(parts, 'span', 'sr', '. Ударный слог номер ' + (v.stress + 1));
+        positions.set(v.stress, (positions.get(v.stress) || 0) + 1);
+      }
+      // Начинаем со случая, в котором по одному ударению труднее различить профили.
+      stress.replaceChildren();
+      let most = 0;
+      for (const pos of [...positions.keys()].sort((a,b) => a - b)) {
+        stress.add(new Option((pos + 1) + '-м слоге', String(pos)));
+        if (positions.get(pos) > most) {
+          most = positions.get(pos);
+          stress.value = String(pos);
+        }
+      }
+      showCandidates();
+    }
+
+    function setup({profiles, items}) {
+      if (profiles.length !== 4 || !items.length) throw Error();
+      for (const entry of items) {
+        if (!examples.has(entry.lemma)) examples.set(entry.lemma, new Map());
+        examples.get(entry.lemma).set(entry.role, entry);
+      }
+      for (const name of examples.keys()) lemma.add(new Option(name, name));
+      for (const [id, text] of roles) {
+        const label = append(byId('roles'), 'label', 'role');
+        const input = append(label, 'input', 'sr');
+        input.type = 'radio';
+        input.name = 'role';
+        input.value = id;
+        input.checked = id === 'base';
+        append(label, 'span', '', text);
+        const english = append(label, 'b');
+        english.lang = 'en';
+        choices.set(id, {input, english});
+      }
+      profiles.forEach((profile, i) => {
+        const tr = append(byId('profiles'), 'tr');
+        const title = append(tr, 'th');
+        title.scope = 'row';
+        append(title, 'span', 'number', '0' + (i + 1));
+        title.append(profile.name);
+        append(title, 'span', 'rule', profile.stress);
+        const word = append(tr, 'td', 'word');
+        const parts = append(tr, 'td', 'syllables');
+        const ipa = append(tr, 'td', 'ipa');
+        const button = append(append(tr, 'td', 'playback'), 'button', 'one');
+        button.type = 'button';
+        button.setAttribute('aria-keyshortcuts', String(i+1));
+        button.append(all.querySelector('svg').cloneNode(true));
+        button.addEventListener('click', () => toggle(i));
+        rows.push({profile, tr, button, word, parts, ipa});
+        const note = append(byId('readings'), 'p');
+        append(note, 'b', '', profile.name);
+        note.append(profile.description);
+      });
+      render();
+      lemma.addEventListener('change', render);
+      byId('roles').addEventListener('change', render);
+      stress.addEventListener('change', () => {
+        stop();
+        showCandidates();
+      });
+      all.addEventListener('click', () => current !== -1 ? stop() : play(0, true));
+      document.addEventListener('keydown', e => {
+        if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.key === 'Escape') stop();
+        if (e.target.tagName !== 'SELECT' && /^[1-4]$/.test(e.key)) toggle(Number(e.key) - 1);
+      });
+      window.addEventListener('pagehide', stop);
+      byId('demo').hidden = all.hidden = false;
+    }
+
+    try {
+      setup(window.KL3);
+    } catch (err) {
+      showError('Не удалось открыть примеры KL3. Проверьте файл examples.js рядом с этой страницей.');
+      console.error(err);
+    }
+  </script>
+</body>
+</html>

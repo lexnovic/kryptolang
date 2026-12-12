@@ -1,0 +1,815 @@
+{
+  "demo_key": "kryptolang-demo",
+  "english": {
+    "unseen": {
+      "mean": 6.2821428571428575,
+      "median": 6.0,
+      "min": 3,
+      "max": 10,
+      "in_range": 183,
+      "count": 280
+    },
+    "inventory": {
+      "mean": 6.9282,
+      "median": 7.0,
+      "min": 1,
+      "max": 16,
+      "in_range": 6441,
+      "count": 10000
+    },
+    "story": {
+      "mean": 4.364,
+      "median": 4.0,
+      "min": 1,
+      "max": 12,
+      "in_range": 267,
+      "count": 1000
+    }
+  },
+  "profiles": {
+    "initial": {
+      "clusters": 157,
+      "lengths": {
+        "unseen": {
+          "mean": 8.207142857142857,
+          "median": 8.0,
+          "min": 6,
+          "max": 10,
+          "in_range": 280,
+          "count": 280
+        },
+        "inventory": {
+          "mean": 9.9778,
+          "median": 10.0,
+          "min": 6,
+          "max": 19,
+          "in_range": 7296,
+          "count": 10000
+        },
+        "story": {
+          "mean": 7.697,
+          "median": 8.0,
+          "min": 6,
+          "max": 17,
+          "in_range": 958,
+          "count": 1000
+        }
+      },
+      "distinct_inventory_ipa": 10000,
+      "family": {
+        "tp": 356,
+        "fp": 0,
+        "fn": 64
+      },
+      "role": {
+        "tp": 9042,
+        "fp": 682,
+        "fn": 618
+      },
+      "packet": {
+        "mean_size": 52.41428571428571,
+        "distinct_pairs": 2489,
+        "equal_length_pairs": 6761,
+        "role_size_bits": 0.0014029584284143033,
+        "role_size_given_length_bits": 0.4294132680177901
+      },
+      "padding": {
+        "8": {
+          "mean_size": 54.27857142857143,
+          "distinct_pairs": 1719,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.001121928339090733,
+          "role_size_given_length_bits": 0.3154002018154235
+        },
+        "10": {
+          "mean_size": 55,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        },
+        "16": {
+          "mean_size": 63,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        }
+      },
+      "inventory_padding": {
+        "1": {
+          "mean_size": 54.895,
+          "distinct_pairs": 2556311,
+          "equal_length_pairs": 6140705
+        },
+        "8": {
+          "mean_size": 58.6946,
+          "distinct_pairs": 1426475,
+          "equal_length_pairs": 6140705
+        },
+        "10": {
+          "mean_size": 58.5152,
+          "distinct_pairs": 781712,
+          "equal_length_pairs": 6140705
+        },
+        "16": {
+          "mean_size": 63.4683,
+          "distinct_pairs": 8581,
+          "equal_length_pairs": 6140705
+        },
+        "20": {
+          "mean_size": 68,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6140705
+        }
+      }
+    },
+    "penult": {
+      "clusters": 158,
+      "lengths": {
+        "unseen": {
+          "mean": 8.207142857142857,
+          "median": 8.0,
+          "min": 6,
+          "max": 10,
+          "in_range": 280,
+          "count": 280
+        },
+        "inventory": {
+          "mean": 9.9778,
+          "median": 10.0,
+          "min": 6,
+          "max": 19,
+          "in_range": 7296,
+          "count": 10000
+        },
+        "story": {
+          "mean": 7.697,
+          "median": 8.0,
+          "min": 6,
+          "max": 17,
+          "in_range": 958,
+          "count": 1000
+        }
+      },
+      "distinct_inventory_ipa": 10000,
+      "family": {
+        "tp": 356,
+        "fp": 0,
+        "fn": 64
+      },
+      "role": {
+        "tp": 9042,
+        "fp": 682,
+        "fn": 618
+      },
+      "packet": {
+        "mean_size": 52.41428571428571,
+        "distinct_pairs": 2489,
+        "equal_length_pairs": 6761,
+        "role_size_bits": 0.0014029584284143033,
+        "role_size_given_length_bits": 0.4294132680177901
+      },
+      "padding": {
+        "8": {
+          "mean_size": 54.27857142857143,
+          "distinct_pairs": 1719,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.001121928339090733,
+          "role_size_given_length_bits": 0.3154002018154235
+        },
+        "10": {
+          "mean_size": 55,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        },
+        "16": {
+          "mean_size": 63,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        }
+      },
+      "inventory_padding": {
+        "1": {
+          "mean_size": 54.895,
+          "distinct_pairs": 2556311,
+          "equal_length_pairs": 6140705
+        },
+        "8": {
+          "mean_size": 58.6946,
+          "distinct_pairs": 1426475,
+          "equal_length_pairs": 6140705
+        },
+        "10": {
+          "mean_size": 58.5152,
+          "distinct_pairs": 781712,
+          "equal_length_pairs": 6140705
+        },
+        "16": {
+          "mean_size": 63.4683,
+          "distinct_pairs": 8581,
+          "equal_length_pairs": 6140705
+        },
+        "20": {
+          "mean_size": 68,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6140705
+        }
+      }
+    },
+    "final": {
+      "clusters": 157,
+      "lengths": {
+        "unseen": {
+          "mean": 8.207142857142857,
+          "median": 8.0,
+          "min": 6,
+          "max": 10,
+          "in_range": 280,
+          "count": 280
+        },
+        "inventory": {
+          "mean": 9.9778,
+          "median": 10.0,
+          "min": 6,
+          "max": 19,
+          "in_range": 7296,
+          "count": 10000
+        },
+        "story": {
+          "mean": 7.697,
+          "median": 8.0,
+          "min": 6,
+          "max": 17,
+          "in_range": 958,
+          "count": 1000
+        }
+      },
+      "distinct_inventory_ipa": 10000,
+      "family": {
+        "tp": 356,
+        "fp": 0,
+        "fn": 64
+      },
+      "role": {
+        "tp": 9042,
+        "fp": 682,
+        "fn": 618
+      },
+      "packet": {
+        "mean_size": 52.41428571428571,
+        "distinct_pairs": 2489,
+        "equal_length_pairs": 6761,
+        "role_size_bits": 0.0014029584284143033,
+        "role_size_given_length_bits": 0.4294132680177901
+      },
+      "padding": {
+        "8": {
+          "mean_size": 54.27857142857143,
+          "distinct_pairs": 1719,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.001121928339090733,
+          "role_size_given_length_bits": 0.3154002018154235
+        },
+        "10": {
+          "mean_size": 55,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        },
+        "16": {
+          "mean_size": 63,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        }
+      },
+      "inventory_padding": {
+        "1": {
+          "mean_size": 54.895,
+          "distinct_pairs": 2556311,
+          "equal_length_pairs": 6140705
+        },
+        "8": {
+          "mean_size": 58.6946,
+          "distinct_pairs": 1426475,
+          "equal_length_pairs": 6140705
+        },
+        "10": {
+          "mean_size": 58.5152,
+          "distinct_pairs": 781712,
+          "equal_length_pairs": 6140705
+        },
+        "16": {
+          "mean_size": 63.4683,
+          "distinct_pairs": 8581,
+          "equal_length_pairs": 6140705
+        },
+        "20": {
+          "mean_size": 68,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6140705
+        }
+      }
+    },
+    "heavy": {
+      "clusters": 152,
+      "lengths": {
+        "unseen": {
+          "mean": 8.207142857142857,
+          "median": 8.0,
+          "min": 6,
+          "max": 10,
+          "in_range": 280,
+          "count": 280
+        },
+        "inventory": {
+          "mean": 9.9778,
+          "median": 10.0,
+          "min": 6,
+          "max": 19,
+          "in_range": 7296,
+          "count": 10000
+        },
+        "story": {
+          "mean": 7.697,
+          "median": 8.0,
+          "min": 6,
+          "max": 17,
+          "in_range": 958,
+          "count": 1000
+        }
+      },
+      "distinct_inventory_ipa": 10000,
+      "family": {
+        "tp": 356,
+        "fp": 0,
+        "fn": 64
+      },
+      "role": {
+        "tp": 9042,
+        "fp": 682,
+        "fn": 618
+      },
+      "packet": {
+        "mean_size": 52.41428571428571,
+        "distinct_pairs": 2489,
+        "equal_length_pairs": 6761,
+        "role_size_bits": 0.0014029584284143033,
+        "role_size_given_length_bits": 0.4294132680177901
+      },
+      "padding": {
+        "8": {
+          "mean_size": 54.27857142857143,
+          "distinct_pairs": 1719,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.001121928339090733,
+          "role_size_given_length_bits": 0.3154002018154235
+        },
+        "10": {
+          "mean_size": 55,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        },
+        "16": {
+          "mean_size": 63,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6761,
+          "role_size_bits": 0.0,
+          "role_size_given_length_bits": 0.0
+        }
+      },
+      "inventory_padding": {
+        "1": {
+          "mean_size": 54.895,
+          "distinct_pairs": 2556311,
+          "equal_length_pairs": 6140705
+        },
+        "8": {
+          "mean_size": 58.6946,
+          "distinct_pairs": 1426475,
+          "equal_length_pairs": 6140705
+        },
+        "10": {
+          "mean_size": 58.5152,
+          "distinct_pairs": 781712,
+          "equal_length_pairs": 6140705
+        },
+        "16": {
+          "mean_size": 63.4683,
+          "distinct_pairs": 8581,
+          "equal_length_pairs": 6140705
+        },
+        "20": {
+          "mean_size": 68,
+          "distinct_pairs": 0,
+          "equal_length_pairs": 6140705
+        }
+      }
+    }
+  },
+  "recognition": {
+    "keys": {
+      "kl3-profile-study-v1-0000": "initial",
+      "kl3-profile-study-v1-0001": "penult",
+      "kl3-profile-study-v1-0002": "final",
+      "kl3-profile-study-v1-0003": "penult",
+      "kl3-profile-study-v1-0004": "heavy",
+      "kl3-profile-study-v1-0005": "penult",
+      "kl3-profile-study-v1-0006": "initial",
+      "kl3-profile-study-v1-0007": "final",
+      "kl3-profile-study-v1-0008": "initial",
+      "kl3-profile-study-v1-0009": "final",
+      "kl3-profile-study-v1-0010": "final",
+      "kl3-profile-study-v1-0011": "heavy",
+      "kl3-profile-study-v1-0012": "final",
+      "kl3-profile-study-v1-0013": "initial",
+      "kl3-profile-study-v1-0014": "penult",
+      "kl3-profile-study-v1-0015": "final",
+      "kl3-profile-study-v1-0016": "final",
+      "kl3-profile-study-v1-0017": "initial",
+      "kl3-profile-study-v1-0018": "initial",
+      "kl3-profile-study-v1-0019": "final",
+      "kl3-profile-study-v1-0020": "penult",
+      "kl3-profile-study-v1-0021": "penult",
+      "kl3-profile-study-v1-0022": "initial",
+      "kl3-profile-study-v1-0023": "penult",
+      "kl3-profile-study-v1-0024": "penult",
+      "kl3-profile-study-v1-0025": "heavy",
+      "kl3-profile-study-v1-0026": "initial",
+      "kl3-profile-study-v1-0027": "final",
+      "kl3-profile-study-v1-0028": "heavy",
+      "kl3-profile-study-v1-0029": "heavy",
+      "kl3-profile-study-v1-0030": "penult",
+      "kl3-profile-study-v1-0031": "penult",
+      "kl3-profile-study-v1-0032": "heavy",
+      "kl3-profile-study-v1-0033": "heavy",
+      "kl3-profile-study-v1-0034": "heavy",
+      "kl3-profile-study-v1-0035": "penult",
+      "kl3-profile-study-v1-0036": "final",
+      "kl3-profile-study-v1-0037": "penult",
+      "kl3-profile-study-v1-0038": "heavy",
+      "kl3-profile-study-v1-0039": "heavy",
+      "kl3-profile-study-v1-0040": "initial",
+      "kl3-profile-study-v1-0041": "final",
+      "kl3-profile-study-v1-0042": "penult",
+      "kl3-profile-study-v1-0043": "initial",
+      "kl3-profile-study-v1-0044": "initial",
+      "kl3-profile-study-v1-0045": "final",
+      "kl3-profile-study-v1-0046": "heavy",
+      "kl3-profile-study-v1-0047": "heavy",
+      "kl3-profile-study-v1-0048": "initial",
+      "kl3-profile-study-v1-0049": "final",
+      "kl3-profile-study-v1-0050": "initial",
+      "kl3-profile-study-v1-0051": "heavy",
+      "kl3-profile-study-v1-0052": "final",
+      "kl3-profile-study-v1-0053": "heavy",
+      "kl3-profile-study-v1-0054": "penult",
+      "kl3-profile-study-v1-0055": "initial",
+      "kl3-profile-study-v1-0056": "heavy",
+      "kl3-profile-study-v1-0057": "penult",
+      "kl3-profile-study-v1-0058": "initial",
+      "kl3-profile-study-v1-0059": "heavy",
+      "kl3-profile-study-v1-0061": "initial",
+      "kl3-profile-study-v1-0062": "penult",
+      "kl3-profile-study-v1-0066": "final",
+      "kl3-profile-study-v1-0070": "final"
+    },
+    "batches": [
+      [
+        "work",
+        "travel",
+        "brush",
+        "cook",
+        "explain",
+        "give",
+        "echo",
+        "sleep",
+        "study",
+        "kick",
+        "answer",
+        "help",
+        "write",
+        "feel",
+        "drelp",
+        "freeze",
+        "change"
+      ],
+      [
+        "break",
+        "save",
+        "have",
+        "fix",
+        "try",
+        "fry",
+        "hide",
+        "check",
+        "drink",
+        "speak",
+        "greet",
+        "open",
+        "grab",
+        "cancel",
+        "fight",
+        "live",
+        "send"
+      ],
+      [
+        "paint",
+        "get",
+        "dance",
+        "vress",
+        "fall",
+        "ask",
+        "mix",
+        "dream",
+        "close",
+        "rain",
+        "chat",
+        "laugh",
+        "flarn",
+        "admit",
+        "bend",
+        "stay",
+        "clean"
+      ],
+      [
+        "look",
+        "bake",
+        "allow",
+        "finish",
+        "skip",
+        "bring",
+        "build",
+        "prefer",
+        "wash",
+        "pack",
+        "hear",
+        "go",
+        "glivy",
+        "invite",
+        "shake",
+        "draw",
+        "relax"
+      ],
+      [
+        "reply",
+        "join",
+        "sit",
+        "cry",
+        "sing",
+        "plan",
+        "move",
+        "love",
+        "jump",
+        "stop",
+        "keep",
+        "arrive",
+        "worry",
+        "carry",
+        "explore",
+        "tie",
+        "copy"
+      ],
+      [
+        "destroy",
+        "listen",
+        "drive",
+        "wait",
+        "choose",
+        "enjoy",
+        "panic",
+        "walk",
+        "throw",
+        "blow",
+        "zape",
+        "compete",
+        "add",
+        "call",
+        "collect",
+        "win",
+        "burn"
+      ],
+      [
+        "tell",
+        "kiss",
+        "plesh",
+        "meet",
+        "clap",
+        "shop",
+        "land",
+        "argue",
+        "pay",
+        "notice",
+        "agree",
+        "apply",
+        "come",
+        "happen",
+        "catch",
+        "buzz",
+        "say"
+      ],
+      [
+        "use",
+        "follow",
+        "lose",
+        "die",
+        "sploy",
+        "see",
+        "play",
+        "do",
+        "run",
+        "grow",
+        "leave",
+        "forget",
+        "watch",
+        "blim",
+        "hike",
+        "sell",
+        "accept"
+      ],
+      [
+        "hope",
+        "wear",
+        "feed",
+        "know",
+        "talk",
+        "make",
+        "borrow",
+        "push",
+        "take",
+        "stand",
+        "swim",
+        "climb",
+        "pass",
+        "drop",
+        "think",
+        "fill",
+        "ride"
+      ],
+      [
+        "krenge",
+        "eat",
+        "find",
+        "begin",
+        "buy",
+        "picnic",
+        "hold",
+        "teach",
+        "dig",
+        "believe",
+        "touch",
+        "visit",
+        "guess",
+        "fly",
+        "smile",
+        "deliver",
+        "treel"
+      ]
+    ],
+    "channels": {
+      "spelling": {
+        "1": {
+          "trials": 640,
+          "unique": 56,
+          "remaining": {
+            "1": 56,
+            "2": 114,
+            "3": 237,
+            "4": 233
+          },
+          "uniform_guess_success": 0.391015625,
+          "profile_bits": 0.5320389894825839,
+          "lower_bound_bits": 0.5068185739516968
+        },
+        "2": {
+          "trials": 640,
+          "unique": 135,
+          "remaining": {
+            "1": 135,
+            "2": 182,
+            "3": 237,
+            "4": 86
+          },
+          "uniform_guess_success": 0.51015625,
+          "profile_bits": 0.8708258271456468,
+          "lower_bound_bits": 0.859943573951697
+        },
+        "4": {
+          "trials": 640,
+          "unique": 301,
+          "remaining": {
+            "1": 301,
+            "2": 214,
+            "3": 114,
+            "4": 11
+          },
+          "uniform_guess_success": 0.701171875,
+          "profile_bits": 1.3772057882519162,
+          "lower_bound_bits": 1.348928554559044
+        },
+        "8": {
+          "trials": 640,
+          "unique": 534,
+          "remaining": {
+            "1": 534,
+            "2": 96,
+            "3": 9,
+            "4": 1
+          },
+          "uniform_guess_success": 0.914453125,
+          "profile_bits": 1.8382800230070149,
+          "lower_bound_bits": 1.8245864648336088
+        },
+        "16": {
+          "trials": 640,
+          "unique": 632,
+          "remaining": {
+            "1": 632,
+            "2": 8,
+            "3": 0,
+            "4": 0
+          },
+          "uniform_guess_success": 0.99375,
+          "profile_bits": 2.0,
+          "lower_bound_bits": 1.9875
+        }
+      },
+      "stress": {
+        "1": {
+          "trials": 640,
+          "unique": 446,
+          "remaining": {
+            "1": 446,
+            "2": 194,
+            "3": 0,
+            "4": 0
+          },
+          "uniform_guess_success": 0.8484375,
+          "profile_bits": 1.698074678443816,
+          "lower_bound_bits": 1.696875
+        },
+        "2": {
+          "trials": 640,
+          "unique": 565,
+          "remaining": {
+            "1": 565,
+            "2": 75,
+            "3": 0,
+            "4": 0
+          },
+          "uniform_guess_success": 0.94140625,
+          "profile_bits": 1.8873783750496163,
+          "lower_bound_bits": 1.8828125
+        },
+        "4": {
+          "trials": 640,
+          "unique": 622,
+          "remaining": {
+            "1": 622,
+            "2": 18,
+            "3": 0,
+            "4": 0
+          },
+          "uniform_guess_success": 0.9859375,
+          "profile_bits": 1.9741729296672177,
+          "lower_bound_bits": 1.971875
+        },
+        "8": {
+          "trials": 640,
+          "unique": 637,
+          "remaining": {
+            "1": 637,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "uniform_guess_success": 0.99765625,
+          "profile_bits": 1.9956954882778697,
+          "lower_bound_bits": 1.9953125
+        },
+        "16": {
+          "trials": 640,
+          "unique": 640,
+          "remaining": {
+            "1": 640,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "uniform_guess_success": 1.0,
+          "profile_bits": 2.0,
+          "lower_bound_bits": 2.0
+        }
+      }
+    }
+  }
+}

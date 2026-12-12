@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local demo exports and the distributable archive
+/Kryptolang-talk.zip
+/*.kl1.txt
+/*.kl2.txt
+/meeting-10000-expanded/
+/kl2-1000-words/decoded.txt
+/kl2-1000-words/packet.kl2.txt
+/kl2-1000-words/translation.txt
+/output/
+
+# Local environment settings and temporary Office files
+.env
+~$*

@@ -1,207 +1,243 @@
+"""A shared keyed vocabulary with a lossless, self-contained message format."""
+
+import base64
+import binascii
+import csv
+from functools import cached_property, lru_cache
 import hashlib
 import hmac
-from typing import Dict, Tuple, List
+import os
+from pathlib import Path
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+from language_rules import (
+    build_shared_lexicon, grammar_for, join_text, split_text,
+)
+from open_vocabulary import OpenVocabulary
+from spelling import Spelling
+
+
+VOCABULARY_SIZES = (100, 215, 1_000, 10_000)
+_FORMAT = "kl1"
+_OPEN_FORMAT = "kl2"
+_DATA = Path(__file__).with_name("data") / "vocabulary_en_v1.txt"
+
+
+@lru_cache(maxsize=1)
+def _inventory():
+    entries = tuple(_DATA.read_text(encoding="utf-8").splitlines())
+    if len(entries) != 10_000 or len(set(entries)) != len(entries):
+        raise RuntimeError("The kl1 vocabulary file is incomplete or contains duplicates.")
+    return entries
+
+
+def _check_size(size):
+    if type(size) is not int or size not in VOCABULARY_SIZES:
+        raise ValueError("vocabulary_size must be 100, 215, 1000 or 10000.")
+
+
+@lru_cache(maxsize=1)
+def _historical_1950():
+    with _DATA.with_name("swadesh_1950_215.tsv").open(encoding="utf-8", newline="") as source:
+        words = tuple(row["headword"] for row in csv.DictReader(source, delimiter="\t"))
+    if len(words) != 215 or len(set(words)) != 215:
+        raise RuntimeError("The historical 1950 vocabulary must contain 215 entries.")
+    return words
+
+
+def _shared_form(token, base):
+    """Regular English capitalization changes only the case of the generated word."""
+    lower = token.lower()
+    root = base.get(lower)
+    if root is None:
+        return None
+    if token == lower:
+        return root
+    if token == lower.capitalize():
+        return root.capitalize()
+    if token == lower.upper():
+        return root.upper()
+    return None
+
+
+def _b64(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _unb64(value):
+    try:
+        raw = base64.b64decode(value + "=" * (-len(value) % 4), altchars=b"-_", validate=True)
+    except (ValueError, binascii.Error) as error:
+        raise ValueError("Invalid packet encoding.") from error
+    if _b64(raw) != value:
+        raise ValueError("Invalid packet encoding.")
+    return raw
+
 
 class Kryptolang:
-    """
-    Final debugged version with:
-    1. Proper subject/verb separation
-    2. Unique subject codes
-    3. Correct tense handling
-    """
-    
-    SUBJECTS = [
-        "I", "you", "dog", "man", "woman",
-        "tree", "water", "fire", "sun", "moon", "meat"
-    ]
-    CORE_VERBS = {'eat', 'kill', 'see'}
-    SWADESH_LIST = SUBJECTS + list(CORE_VERBS)
-    
-    PHONETIC_RULES = {
-        'consonants': ['p', 't', 'k', 's', 'm', 'n', 'l', 'r'],
-        'vowels': ['a', 'i', 'u'],
-        'max_length': 5
-    }
+    def __init__(self, passphrase: str, vocabulary_size: int | None = None):
+        if not isinstance(passphrase, str) or not passphrase.strip():
+            raise ValueError("A non-empty passphrase is required.")
+        if vocabulary_size is not None:
+            _check_size(vocabulary_size)
+        self.vocabulary_size = vocabulary_size
+        master = hashlib.scrypt(
+            passphrase.encode("utf-8", errors="surrogatepass"),
+            salt=b"kryptolang/kl1/shared-language", n=2**15, r=8, p=1,
+            maxmem=128 * 1024**2, dklen=32,
+        )
+        self._language_key = hmac.digest(master, b"language", "sha256")
+        self._envelope_key = hmac.digest(master, b"envelope", "sha256")
+        # Retain the original passphrase KDF for kl1 interoperability and
+        # separate the kl2 language and packet keys with versioned labels.
+        self._open_language_key = hmac.digest(master, b"kryptolang/kl2/language", "sha256")
+        self._open_packet_key = hmac.digest(master, b"kryptolang/kl2/packet", "sha256")
+        self._bases = {}
 
-    def __init__(self, passphrase: str):
-        self.master_key = hashlib.sha3_256(passphrase.encode()).digest()
-        self.lexicon, self.conjugations = self._build_lexicon()
-        self.grammar = self._derive_grammar()
-        self.subjects = self._create_subject_map()
-        self.reverse_lexicon = {v:k for k,v in self.lexicon.items()}
+    @cached_property
+    def _open_words(self):
+        return OpenVocabulary(self._open_language_key)
 
-    def _build_lexicon(self) -> Tuple[Dict[str, str], Dict[str, str]]:
-        """Generate unique words for each lexicon entry"""
-        lexicon = {}
-        conjugations = {}
-        key_segment = self.master_key[8:16]
-        
-        for idx, word in enumerate(self.SWADESH_LIST):
-            seed = hmac.new(key_segment, f"{idx}".encode(), hashlib.sha3_256).hexdigest()
-            
-            crypto_word = ''.join([
-                self.PHONETIC_RULES['consonants'][int(seed[i], 16) % 8] if i%2==0 
-                else self.PHONETIC_RULES['vowels'][int(seed[i], 16) % 3]
-                for i in range(10)
-            ])[:self.PHONETIC_RULES['max_length']]
-            
-            if word in self.CORE_VERBS:
-                conjugations.update({
-                    crypto_word: word,
-                    f"{crypto_word}t": f"{word}ed",
-                    f"{crypto_word}s": f"will {word}"
-                })
-            
-            lexicon[word] = crypto_word
-            
-        return lexicon, conjugations
+    @cached_property
+    def _spelling(self):
+        return Spelling(self._language_key)
 
-    def _derive_grammar(self) -> Dict[str, str]:
+    @cached_property
+    def _profile_grammar(self):
+        return grammar_for(self._language_key)
+
+    @property
+    def grammar(self):
+        return self._open_words.grammar if self.vocabulary_size is None else self._profile_grammar
+
+    def _base(self, size):
+        if size not in self._bases:
+            if size == 215:
+                # The 1950 list and the 1955 list overlap. Both share the same
+                # keyed spellings in the expanded inventory, even at collisions.
+                expanded = self._base(1_000)
+                self._bases[size] = {word: expanded[word] for word in _historical_1950()}
+            else:
+                self._bases[size] = build_shared_lexicon(_inventory()[:size], self._language_key)
+        return self._bases[size]
+
+    @property
+    def base_lexicon(self) -> dict[str, str]:
+        """Return the fixed vocabulary of an explicitly selected kl1 profile."""
+        if self.vocabulary_size is None:
+            raise ValueError("kl2 has an open vocabulary. Use build_lexicon(text) for the words in a message.")
+        return dict(self._base(self.vocabulary_size))
+
+    def _message_vocabulary(self, tokens, size):
+        if size is None:
+            return {token: self._open_words.encode(token) for token in dict.fromkeys(tokens)}
+        base = self._base(size)
         return {
-            'syntax': ['VO', 'OV'][self.master_key[24] % 2],
-            'tense': ['past', 'present', 'future'][self.master_key[25] % 3]
+            token: _shared_form(token, base) or self._spelling.encode(token)
+            for token in dict.fromkeys(tokens)
         }
 
-    def _create_subject_map(self) -> Dict[str, str]:
-        return {word.lower(): self.lexicon[word] for word in self.SUBJECTS}
+    def build_lexicon(self, text: str) -> dict[str, str]:
+        """Return just the forms used in this text, including new words."""
+        if not isinstance(text, str):
+            raise ValueError("text must be a string.")
+        return self._message_vocabulary(split_text(text), self.vocabulary_size)
+
+    def translate(self, text: str) -> str:
+        """Write the message entirely as artificial words, without any metadata."""
+        if not isinstance(text, str):
+            raise ValueError("text must be a string.")
+        tokens = split_text(text)
+        dictionary = self._message_vocabulary(tokens, self.vocabulary_size)
+        return " ".join(self.grammar.encode_order([dictionary[t] for t in tokens]))
+
+    def _read_profile_forms(self, encoded, size):
+        base = self._base(size)
+        reverse = {root: word for word, root in base.items()}
+        decoded = {}
+        for form in dict.fromkeys(encoded):
+            root = form.lower()
+            if root in reverse:
+                token = reverse[root]
+                if form != root:
+                    token = token.upper() if form.isupper() else token.capitalize()
+                    if _shared_form(token, base) != form:
+                        raise ValueError("Unrecognized capitalization in Kryptolang word.")
+            else:
+                token = self._spelling.decode(form)
+            decoded[form] = token
+        return decoded
+
+    def _read_language(self, body, size):
+        if not isinstance(body, str) or not body.isascii():
+            raise ValueError("Expected Kryptolang words separated by single spaces.")
+        encoded = body.split(" ") if body else []
+        if size is None:
+            decoded = {form: self._open_words.decode(form) for form in dict.fromkeys(encoded)}
+            grammar = self._open_words.grammar
+        else:
+            decoded = self._read_profile_forms(encoded, size)
+            grammar = self._profile_grammar
+        tokens = [decoded[word] for word in grammar.decode_order(encoded)]
+        if size is None and split_text(join_text(tokens)) != tokens:
+            raise ValueError("Invalid kl2 token boundaries.")
+        return tokens, {token: form for form, token in decoded.items()}
+
+    def translate_back(self, body: str) -> str:
+        """Read bare artificial text using this language's rules."""
+        return join_text(self._read_language(body, self.vocabulary_size)[0])
+
+    def _tag(self, header, body):
+        message = _FORMAT.encode("ascii") + b"\0" + header + body.encode("ascii")
+        return hmac.digest(self._envelope_key, message, "sha256")
 
     def encrypt(self, text: str) -> str:
-        components = {'subject': None, 'verb': None, 'object': []}
-        
-        try:
-            words = [w.lower() for w in text.strip().split()]
-            if not words:
-                raise ValueError("Empty input")
-            
-            # Find first valid subject
+        """Seal the kl2 translation or authenticate an explicit kl1 profile."""
+        body = self.translate(text)
+        if self.vocabulary_size is None:
+            nonce = os.urandom(12)
+            sealed = AESGCM(self._open_packet_key).encrypt(
+                nonce, body.encode("ascii"), _OPEN_FORMAT.encode("ascii")
+            )
+            return _OPEN_FORMAT + "." + _b64(nonce + sealed)
+        header = self.vocabulary_size.to_bytes(2, "big") + os.urandom(16)
+        return ".".join((_FORMAT, _b64(header + self._tag(header, body)), body))
+
+    def _open(self, packet):
+        if not isinstance(packet, str):
+            raise ValueError("The packet must be a string.")
+        if packet.startswith(_OPEN_FORMAT + "."):
+            raw = _unb64(packet[len(_OPEN_FORMAT) + 1:])
+            if len(raw) < 12 + 16:
+                raise ValueError("Incomplete kl2 packet.")
             try:
-                components['subject'] = next(
-                    w for w in words 
-                    if w in self.subjects
+                body = AESGCM(self._open_packet_key).decrypt(
+                    raw[:12], raw[12:], _OPEN_FORMAT.encode("ascii")
                 )
-            except StopIteration:
-                raise ValueError("Missing valid subject (I/you/noun)")
-            
-            # Extract verb and objects
-            subject_idx = words.index(components['subject'])
-            verb_idx = subject_idx + 1
-            if verb_idx >= len(words):
-                raise ValueError("Missing verb")
-            
-            components['verb'] = words[verb_idx]
-            components['object'] = words[verb_idx+1:]
-            
-            # Build elements
-            subject_code = self.subjects[components['subject']]
-            verb_base = self.lexicon.get(components['verb'], components['verb'])
-            
-            # Apply conjugations only to core verbs
-            if components['verb'] in self.CORE_VERBS:
-                if self.grammar['tense'] == 'past':
-                    verb_form = f"{verb_base}t"
-                elif self.grammar['tense'] == 'future':
-                    verb_form = f"{verb_base}s"
-                else:
-                    verb_form = verb_base
-            else:
-                verb_form = components['verb']
-            
-            elements = {
-                'V': f"{subject_code}-{verb_form}",
-                'O': ' '.join(self.lexicon.get(w, w) for w in components['object'])
-            }
-            
-            return ' '.join(elements[p] for p in self.grammar['syntax'] if elements[p])
-            
-        except Exception as e:
-            return f"ENCRYPT_ERROR: {str(e)}"
+            except InvalidTag as error:
+                raise ValueError("Incorrect key or damaged packet.") from error
+            return self._read_language(body.decode("ascii"), None)
+        parts = packet.split(".", 2)
+        if len(parts) != 3 or parts[0] != _FORMAT or not parts[2].isascii():
+            raise ValueError("Unsupported or malformed Kryptolang packet.")
+        _, capsule, body = parts
+        if len(capsule) != 67:
+            raise ValueError("Invalid packet header.")
+        raw = _unb64(capsule)
+        if len(raw) != 50:
+            raise ValueError("Invalid packet header.")
+        header, tag = raw[:18], raw[18:]
+        if not hmac.compare_digest(self._tag(header, body), tag):
+            raise ValueError("Incorrect key or damaged packet.")
+        size = int.from_bytes(header[:2], "big")
+        _check_size(size)
+        return self._read_language(body, size)
 
     def decrypt(self, ciphertext: str) -> str:
-        parts = {'subject': None, 'verb': None, 'object': []}
-        
-        try:
-            elements = ciphertext.split()
-            
-            # Find verb element with subject code
-            for i, element in enumerate(elements):
-                if '-' in element:
-                    subject_code, verb_form = element.split('-', 1)
-                    
-                    # Lookup subject using full crypto word
-                    parts['subject'] = self.reverse_lexicon[subject_code].capitalize()
-                    
-                    # Handle verb conjugation
-                    if verb_form in self.conjugations:
-                        parts['verb'] = self.conjugations[verb_form]
-                    else:
-                        # Check for tense markers
-                        if verb_form.endswith('t'):
-                            base = verb_form[:-1]
-                            parts['verb'] = self.conjugations.get(base, base) + "ed"
-                        elif verb_form.endswith('s'):
-                            base = verb_form[:-1]
-                            parts['verb'] = "will " + self.conjugations.get(base, base)
-                        else:
-                            parts['verb'] = self.reverse_lexicon.get(verb_form, verb_form)
-                    
-                    elements.pop(i)
-                    break
-                
-            # Process objects
-            parts['object'] = [self.reverse_lexicon.get(e, e) for e in elements]
-            
-            return ' '.join(filter(None, [
-                parts['subject'],
-                parts['verb'],
-                ' '.join(parts['object']) if parts['object'] else None
-            ]))
-            
-        except Exception as e:
-            return f"DECRYPT_ERROR: {str(e)}"
+        return join_text(self._open(ciphertext)[0])
 
-def run_validation_tests():
-    test_cases = [
-        ("I eat", "VO", "present", "I eat"),
-        ("You kill dog", "OV", "past", "You killed dog"),
-        ("Man see moon", "VO", "present", "Man see moon"),
-        ("Woman eat unknown_food", "OV", "future", "Woman will eat unknown_food"),
-        ("Tree absorb water", "VO", "present", "Tree absorb water"),
-        ("Dog bark", "OV", "past", "Dog bark"),
-        ("Eat meat", "VO", "present", "ENCRYPT_ERROR"),
-        ("You see fire", "OV", "future", "You will see fire")
-    ]
-    
-    passed = 0
-    for idx, (text, syntax, tense, expected) in enumerate(test_cases, 1):
-        print(f"\n{'='*40}")
-        print(f"Test {idx}: {text}")
-        print(f"Expected: {expected}")
-        
-        cipher = Kryptolang(f"testkey-{syntax}-{tense}")
-        cipher.grammar.update({'syntax': syntax, 'tense': tense})
-        
-        encrypted = cipher.encrypt(text)
-        decrypted = cipher.decrypt(encrypted) if "ERROR" not in encrypted else encrypted
-        
-        print(f"Encrypted: {encrypted}")
-        print(f"Decrypted: {decrypted}")
-        
-        success = (
-            (expected in decrypted) if "ERROR" in expected 
-            else decrypted.lower() == expected.lower()
-        )
-        
-        if success:
-            passed += 1
-            print("✓ PASSED")
-        else:
-            print("✗ FAILED")
-    
-    print(f"\nFinal Results: {passed}/{len(test_cases)} passed")
-    if passed == len(test_cases):
-        print("✅ All tests successful!")
-    else:
-        print("❌ Some tests failed")
-
-if __name__ == "__main__":
-    run_validation_tests()
+    def recover_lexicon(self, ciphertext: str) -> dict[str, str]:
+        """Recover exactly the dictionary used by the sender from the packet."""
+        return self._open(ciphertext)[1]

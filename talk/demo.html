@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два опыта с KL3 · Криптоланг</title>
+<style>
+  :root {
+    --navy:#102739; --green:#bdfaab; --muted:#3f596a; --light:#abc1cf;
+    background:#f6f8f6; color:var(--navy);
+    font:clamp(16px,min(1.65vw,2.7vh),32px)/1.35 "Segoe UI",Arial,sans-serif;
+  }
+  * { box-sizing:border-box }
+  body { margin:auto; width:min(92%,58rem) }
+  header, nav, .row, footer { display:flex; align-items:center; justify-content:space-between; gap:.7rem }
+  header { padding:1.15rem 0; border-bottom:1px solid var(--light) }
+  header strong { letter-spacing:.09em; text-transform:uppercase; font-size:.84rem }
+  button {
+    background:white; border:2px solid var(--navy); color:inherit; border-radius:.35rem;
+    padding:.58em 1em; font:inherit; font-weight:650; cursor:pointer;
+  }
+  button:hover:enabled { background:#e2fbe0 }
+  button:focus-visible { outline:.2rem solid #21826b; outline-offset:.16rem }
+  button:disabled { cursor:default }
+  nav button { font-size:.92rem; border:0; background:transparent }
+  nav [aria-pressed=true], button.primary { color:white; background:var(--navy) }
+  nav [aria-pressed=true]:hover, button.primary:hover:enabled { background:#28506a }
+  h1 { margin:1.1rem 0 .4rem; font-size:clamp(1.6rem,4vw,2.45rem); line-height:1.12; letter-spacing:-.03em }
+  p { margin:0; color:var(--muted) }
+  code, .choice { font-family:Consolas,"Courier New",monospace; font-weight:bold }
+  .stage { margin:1.15rem 0; padding:1.2rem 1.6rem; border-radius:.55rem; background:var(--navy); color:white }
+  .stage .row { font-size:.92rem; color:#d5e2e8 }
+  #message { display:block; font-size:clamp(1rem,9.3vw,5.6rem); text-align:center; line-height:1.55; color:var(--green) }
+  .actions { justify-content:flex-start; flex-wrap:wrap }
+  .choice { font-size:1.4rem; padding:.38em 1.3em }
+  .choice:disabled { color:var(--muted); border-color:var(--light) }
+  .choice.correct { color:var(--navy); background:var(--green); border-color:var(--navy) }
+  .choice.wrong { background:#ffd899; color:var(--navy) }
+  #again { margin-left:auto }
+  [hidden] { display:none !important }
+  .feedback { margin:1rem 0; min-height:2.8em; font-size:1.1rem; font-weight:600; color:var(--navy) }
+  .words { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; text-align:center }
+  .words code { display:block; font-size:clamp(1rem,6.6vw,4.2rem) }
+  .words b { font-size:1.55rem }
+  .words em { color:var(--green); font-style:normal }
+  #ending { color:#ffd899 }
+  #ending.changed { background:var(--green); color:var(--navy) }
+  footer { padding:1rem 0; border-top:1px solid var(--light); color:var(--muted); font-size:.83rem }
+  @media(max-width:700px) {
+    header, footer { align-items:flex-start; flex-direction:column }
+    nav { width:100%; gap:.25rem }
+    nav button { flex:1; padding:.65em .2em }
+    .stage { padding:1rem .7rem }
+    .choice { flex:1; padding:.4em .1em }
+    #again { width:100% }
+    .words { gap:.3rem }
+    .stage .row { flex-wrap:wrap; gap:.2rem }
+  }
+</style>
+<header>
+  <strong>KL3 &nbsp; / &nbsp; Syllabic</strong>
+  <nav aria-label="Выбрать опыт">
+    <button aria-pressed="true" aria-controls="guess">01 &nbsp; Повтор</button>
+    <button aria-pressed="false" aria-controls="edit">02 &nbsp; Подмена</button>
+  </nav>
+</header>
+<main>
+  <section id="guess">
+    <h1>Какое сообщение отправили?</h1>
+    <p>Оба варианта равновероятны. Выберите исходную фразу по двум словам KL3.</p>
+    <div class="stage">
+      <div class="row"><span id="key"></span><span id="score"></span></div>
+      <code id="message" aria-live="polite"></code>
+    </div>
+    <div class="row actions">
+      <button class="choice">go go</button>
+      <button class="choice">go do</button>
+      <button id="again" class="primary" hidden>Ещё раз</button>
+    </div>
+    <p class="feedback" id="answer" role="status"></p>
+  </section>
+  <section id="edit" hidden>
+    <h1>Что изменит одна гласная?</h1>
+    <p>Скопируйте окончание прошедшего времени из перевода <b>did</b> в перевод <b>go</b>.</p>
+    <div class="stage">
+      <div class="row">Учебный ключ · kryptolang-demo</div>
+      <div class="words">
+        <div><code>giham<em>o</em></code><b>did</b></div>
+        <b aria-hidden="true">→</b>
+        <div><code>mofew<em id="ending">e</em></code><b id="decoded">go</b></div>
+      </div>
+    </div>
+    <button class="primary" id="copy">Перенести окончание «o»</button>
+    <p class="feedback" id="result" role="status"></p>
+  </section>
+</main>
+<footer><strong>Открытый KL3 без защиты</strong><span>Переводы подготовлены заранее. Страница работает без сети.</span></footer>
+<script>
+  // ProductiveKL3(key, syllabic=True).translate(...) for kl3_lab.lengths._KEYS.
+  const examples = [
+    ["kryptolang-demo", "mofewe mofewe", "mofewe gihame"],
+    ["kl3-length-study-1", "jadata jadata", "wasoha jadata"],
+    ["kl3-length-study-2", "poziyi poziyi", "poziyi puyahi"],
+    ["kl3-length-study-3", "mefika mefika", "mefika moniza"],
+    ["kl3-length-study-4", "foriti foriti", "supiji foriti"],
+    ["kl3-length-study-5", "nadomi nadomi", "nadomi yuhuci"],
+    ["kl3-length-study-6", "wagudu wagudu", "wagudu tenogu"],
+    ["kl3-length-study-7", "lefibu lefibu", "dobuyu lefibu"]
+  ];
+  const byId = id => document.getElementById(id);
+  const tabs = document.querySelectorAll("nav button");
+  for (const tab of tabs) {
+    tab.onclick = () => {
+      for (const button of tabs) {
+        button.setAttribute("aria-pressed", String(button === tab));
+        byId(button.getAttribute("aria-controls")).hidden = button !== tab;
+      }
+    };
+  }
+  const choices = document.querySelectorAll(".choice");
+  let correct, sample, answered, wins = 0, trials = 0;
+  function showScore() {
+    byId("score").textContent = `Верно ${wins} из ${trials}`;
+  }
+  function round() {
+    sample = examples[Math.floor(Math.random() * examples.length)];
+    correct = Math.floor(Math.random() * 2);
+    answered = false;
+    byId("message").textContent = sample[correct + 1];
+    byId("key").textContent = "Учебный ключ скрыт до ответа";
+    byId("answer").textContent = "";
+    byId("again").hidden = true;
+    for (const button of choices) {
+      button.disabled = false;
+      button.className = "choice";
+    }
+    showScore();
+  }
+  choices.forEach((button, i) => {
+    button.onclick = () => {
+      if (answered) return;
+      answered = true;
+      trials++;
+      if (i === correct) wins++;
+      else button.classList.add("wrong");
+      for (const option of choices) option.disabled = true;
+      choices[correct].classList.add("correct");
+      showScore();
+      byId("key").textContent = "Учебный ключ · " + sample[0];
+      byId("answer").textContent = (i === correct ? "Верно. " : "Ошибка. ") +
+        (correct === 0 ? "Слова совпали. Отправили «go go»." : "Слова различаются. Отправили «go do».") +
+        " Для этой пары достаточно сравнить слова.";
+      byId("again").hidden = false;
+    };
+  });
+  byId("again").onclick = round;
+  round();
+  byId("copy").onclick = () => {
+    const changed = byId("ending").classList.toggle("changed");
+    byId("ending").textContent = changed ? "o" : "e";
+    byId("decoded").textContent = changed ? "went" : "go";
+    byId("copy").textContent = changed ? "Вернуть исходное слово" : "Перенести окончание «o»";
+    byId("result").textContent = changed ?
+      "Получатель прочитал «went». Обе формы допустимы, поэтому KL3 пропустил подмену." : "";
+  };
+</script>
+</html>
