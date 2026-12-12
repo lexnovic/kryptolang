@@ -1,0 +1,25 @@
+sentence	lemma	form	tense	number	question
+The baker kneads the dough.	knead	third	present	sg	0
+Wild horses cross the river.	cross	base	present	pl	0
+My neighbors grow tomatoes.	grow	base	present	pl	0
+Clara collects old coins.	collect	third	present	sg	0
+The pilot landed the plane.	land	past	past	sg	0
+Several customers returned their tickets.	return	past	past	pl	0
+Someone stole my wallet.	steal	past	past	sg	0
+The fox hid behind a tree.	hide	past	past	sg	0
+I don't drink coffee.	drink	base	present	sg	0
+Those shoes don't fit.	fit	base	present	pl	0
+He hasn't paid the rent.	pay	participle	present	sg	0
+They've repaired the roof.	repair	participle	present	pl	0
+Our guests had packed their bags.	pack	participle	past	pl	0
+I will have completed the survey by noon.	complete	participle	future	sg	0
+He’s washing the dishes.	wash	ing	present	sg	0
+The twins were building a fort.	build	ing	past	pl	0
+The museum won't close early.	close	base	future	sg	0
+Three musicians joined the band.	join	past	past	pl	0
+Do bees make honey?	make	base	present	pl	1
+Did Nora bring the parcel?	bring	base	past	sg	1
+Is anybody using this chair?	use	ing	present	sg	1
+What have the hikers discovered?	discover	participle	present	pl	1
+Why aren't the bells ringing?	ring	ing	present	pl	1
+Will the bus stop here?	stop	base	future	sg	1

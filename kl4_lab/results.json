@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "demo_key": "kryptolang-demo",
+  "inventory": {
+    "mean": 9.9415,
+    "median": 10.0,
+    "min": 6,
+    "max": 21,
+    "in_range": 7367,
+    "count": 10000
+  },
+  "english": {
+    "development": {
+      "total": 56,
+      "parsed": 56,
+      "correct": 55,
+      "misses": [
+        {
+          "sentence": "The carpenters saw wood into planks.",
+          "expected": {
+            "lemma": "saw",
+            "form": "base",
+            "tense": "present",
+            "number": "pl",
+            "question": false
+          },
+          "actual": {
+            "lemma": "see",
+            "form": "past",
+            "tense": "past",
+            "number": "pl",
+            "question": false
+          }
+        }
+      ]
+    },
+    "new": {
+      "total": 24,
+      "parsed": 23,
+      "correct": 20,
+      "misses": [
+        {
+          "sentence": "Wild horses cross the river.",
+          "expected": {
+            "lemma": "cross",
+            "form": "base",
+            "tense": "present",
+            "number": "pl",
+            "question": false
+          },
+          "actual": {
+            "lemma": "hors",
+            "form": "third",
+            "tense": "present",
+            "number": "sg",
+            "question": false
+          }
+        },
+        {
+          "sentence": "Several customers returned their tickets.",
+          "expected": {
+            "lemma": "return",
+            "form": "past",
+            "tense": "past",
+            "number": "pl",
+            "question": false
+          },
+          "actual": {
+            "lemma": "customer",
+            "form": "third",
+            "tense": "present",
+            "number": "sg",
+            "question": false
+          }
+        },
+        {
+          "sentence": "Someone stole my wallet.",
+          "expected": {
+            "lemma": "steal",
+            "form": "past",
+            "tense": "past",
+            "number": "sg",
+            "question": false
+          },
+          "actual": null
+        },
+        {
+          "sentence": "I will have completed the survey by noon.",
+          "expected": {
+            "lemma": "complete",
+            "form": "participle",
+            "tense": "future",
+            "number": "sg",
+            "question": false
+          },
+          "actual": {
+            "lemma": "complet",
+            "form": "participle",
+            "tense": "future",
+            "number": "sg",
+            "question": false
+          }
+        }
+      ]
+    }
+  },
+  "models": {
+    "agglutinative": {
+      "grammar": {
+        "model": "agglutinative",
+        "order": "OSV",
+        "question_order": "SVO",
+        "dependent_order": "SOV",
+        "wh_first": true,
+        "auxiliary_first": true,
+        "negation_first": true,
+        "number_first": true,
+        "particles_first": true,
+        "polarity_agreement": false
+      },
+      "profile": "heavy",
+      "story": {
+        "english_words": 1000,
+        "english_letters": 4364,
+        "clauses": 61,
+        "cue_letters": 283,
+        "letters_per_source_word": 8.089,
+        "without_cues": 7.806,
+        "characters_with_layout": 9266
+      },
+      "manual_sentences_recovered": 80,
+      "verbs": {
+        "mean": 10.285714285714286,
+        "median": 10.0,
+        "min": 8,
+        "max": 12,
+        "in_range": 216,
+        "count": 280
+      },
+      "verb_mean_tokens": 1.0
+    },
+    "fusional": {
+      "grammar": {
+        "model": "fusional",
+        "order": "OSV",
+        "question_order": "SVO",
+        "dependent_order": "SOV",
+        "wh_first": true,
+        "auxiliary_first": true,
+        "negation_first": true,
+        "number_first": true,
+        "particles_first": true,
+        "polarity_agreement": false
+      },
+      "profile": "heavy",
+      "story": {
+        "english_words": 1000,
+        "english_letters": 4364,
+        "clauses": 61,
+        "cue_letters": 283,
+        "letters_per_source_word": 8.089,
+        "without_cues": 7.806,
+        "characters_with_layout": 9266
+      },
+      "manual_sentences_recovered": 80,
+      "verbs": {
+        "mean": 10.285714285714286,
+        "median": 10.0,
+        "min": 8,
+        "max": 12,
+        "in_range": 216,
+        "count": 280
+      },
+      "verb_mean_tokens": 1.0
+    },
+    "analytic": {
+      "grammar": {
+        "model": "analytic",
+        "order": "OSV",
+        "question_order": "SVO",
+        "dependent_order": "SOV",
+        "wh_first": true,
+        "auxiliary_first": true,
+        "negation_first": true,
+        "number_first": true,
+        "particles_first": true,
+        "polarity_agreement": false
+      },
+      "profile": "heavy",
+      "story": {
+        "english_words": 1000,
+        "english_letters": 4364,
+        "clauses": 61,
+        "cue_letters": 283,
+        "letters_per_source_word": 8.211,
+        "without_cues": 7.928,
+        "characters_with_layout": 9510
+      },
+      "manual_sentences_recovered": 80,
+      "verbs": {
+        "mean": 12.285714285714286,
+        "median": 12.0,
+        "min": 10,
+        "max": 14,
+        "in_range": 24,
+        "count": 280
+      },
+      "verb_mean_tokens": 3.0
+    }
+  },
+  "leakage": {
+    "lemmas": [
+      "walk",
+      "help",
+      "play",
+      "teach",
+      "make",
+      "write",
+      "sing",
+      "drink",
+      "go",
+      "take",
+      "see",
+      "paint"
+    ],
+    "keys": {
+      "kl4-study-v1-000": "analytic",
+      "kl4-study-v1-001": "analytic",
+      "kl4-study-v1-002": "fusional",
+      "kl4-study-v1-003": "agglutinative",
+      "kl4-study-v1-004": "analytic",
+      "kl4-study-v1-005": "fusional",
+      "kl4-study-v1-006": "analytic",
+      "kl4-study-v1-007": "agglutinative",
+      "kl4-study-v1-008": "analytic",
+      "kl4-study-v1-009": "analytic",
+      "kl4-study-v1-010": "fusional",
+      "kl4-study-v1-011": "agglutinative",
+      "kl4-study-v1-012": "analytic",
+      "kl4-study-v1-013": "fusional",
+      "kl4-study-v1-014": "agglutinative",
+      "kl4-study-v1-015": "agglutinative",
+      "kl4-study-v1-016": "fusional",
+      "kl4-study-v1-017": "agglutinative",
+      "kl4-study-v1-018": "analytic",
+      "kl4-study-v1-019": "agglutinative",
+      "kl4-study-v1-020": "analytic",
+      "kl4-study-v1-021": "fusional",
+      "kl4-study-v1-022": "analytic",
+      "kl4-study-v1-023": "analytic",
+      "kl4-study-v1-024": "agglutinative",
+      "kl4-study-v1-025": "analytic",
+      "kl4-study-v1-026": "agglutinative",
+      "kl4-study-v1-028": "fusional",
+      "kl4-study-v1-029": "agglutinative",
+      "kl4-study-v1-030": "fusional",
+      "kl4-study-v1-031": "agglutinative",
+      "kl4-study-v1-032": "agglutinative",
+      "kl4-study-v1-035": "fusional",
+      "kl4-study-v1-038": "fusional",
+      "kl4-study-v1-042": "fusional",
+      "kl4-study-v1-043": "fusional"
+    },
+    "model_guess": {
+      "spelling": {
+        "trials": 36,
+        "correct": 36,
+        "bits": 1.584962500721156
+      },
+      "joined_control": {
+        "trials": 36,
+        "correct": 24,
+        "bits": 0.9182958340544896
+      }
+    },
+    "models": {
+      "agglutinative": {
+        "verb": {
+          "trials": 288,
+          "correct": 288,
+          "bits": 1.0
+        },
+        "direct_cue": {
+          "trials": 288,
+          "correct": 288,
+          "bits": 1.0
+        },
+        "cue": {
+          "trials": 288,
+          "correct": 144,
+          "bits": 0.0
+        }
+      },
+      "fusional": {
+        "verb": {
+          "trials": 288,
+          "correct": 144,
+          "bits": 0.0
+        },
+        "direct_cue": {
+          "trials": 288,
+          "correct": 288,
+          "bits": 1.0
+        },
+        "cue": {
+          "trials": 288,
+          "correct": 144,
+          "bits": 0.0
+        }
+      },
+      "analytic": {
+        "verb": {
+          "trials": 288,
+          "correct": 288,
+          "bits": 1.0
+        },
+        "direct_cue": {
+          "trials": 288,
+          "correct": 288,
+          "bits": 1.0
+        },
+        "cue": {
+          "trials": 288,
+          "correct": 144,
+          "bits": 0.0
+        }
+      }
+    }
+  },
+  "compatible_choices": {
+    "agglutinative/form": [
+      1,
+      1,
+      1
+    ],
+    "agglutinative/sentence": [
+      1,
+      1,
+      1
+    ],
+    "fusional/form": [
+      4,
+      4,
+      4
+    ],
+    "fusional/sentence": [
+      1,
+      1,
+      1
+    ],
+    "analytic/form": [
+      1,
+      1,
+      1
+    ],
+    "analytic/sentence": [
+      1,
+      1,
+      1
+    ]
+  }
+}

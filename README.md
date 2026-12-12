@@ -21,6 +21,18 @@ py -3 -m venv .venv
 
 On macOS or Linux, create the environment with `python3 -m venv .venv` and use `.venv/bin/python` for the remaining commands. The demo prints sample dictionary entries, the generated word-order rules and a complete translation. It uses a public example passphrase. Supply `--ask-key` to enter your own passphrase at a hidden prompt.
 
+## KL4 English grammar lab
+
+The [KL4 guide (Russian)](kl4_lab/README.md) covers key-selected syntax, three ways to express tense and number, reversible word families and [measured information leakage](kl4_lab/results.json). The open translation exposes structure and preserves punctuation and spacing. It provides no confidentiality or authentication. KL2 remains the default packet format.
+
+Open [the comparison](kl4_lab/index.html) or [the 18-question self-test](kl4_lab/learn.html) from a local checkout. The pages run offline with their neighbouring JavaScript and audio files.
+
+```powershell
+.\.venv\Scripts\python.exe -m kl4_lab --compare --text "She walked. They walked. They walk."
+.\.venv\Scripts\python.exe -m kl4_lab --lemma teach
+.\.venv\Scripts\python.exe -m kl4_lab --study
+```
+
 ## KL3 morphology lab
 
 The [offline experiment and results (Russian)](kl3_lab/REPORT.md) compare KL2 with two reversible encodings of [100 English verbs](data/kl3_verbs_v1.tsv). Try the public demo key with the following commands.

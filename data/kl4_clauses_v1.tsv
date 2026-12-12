@@ -1,0 +1,57 @@
+sentence	lemma	form	tense	number	question
+I work at home.	work	base	present	sg	0
+She teaches English.	teach	third	present	sg	0
+The children play outside.	play	base	present	pl	0
+My brother drives a taxi.	drive	third	present	sg	0
+We like fresh bread.	like	base	present	pl	0
+You need a coat.	need	base	present	sg	0
+A small dog follows us.	follow	third	present	sg	0
+Two girls carry the box.	carry	base	present	pl	0
+Someone left a message.	leave	past	past	sg	0
+Everyone knows her name.	know	third	present	sg	0
+Nobody heard the alarm.	hear	past	past	sg	0
+Something smells strange.	smell	third	present	sg	0
+Everybody wants a ticket.	want	third	present	sg	0
+No one came early.	come	past	past	sg	0
+Each of the students has a notebook.	have	third	present	sg	0
+Both of the windows face south.	face	base	present	pl	0
+I read the paper every morning.	read	base	present	sg	0
+I read the paper yesterday.	read	past	past	sg	0
+The nurses put the chairs away every evening.	put	base	present	pl	0
+Last night the nurses put the chairs away.	put	past	past	pl	0
+The carpenters saw wood into planks.	saw	base	present	pl	0
+The carpenters saw a fox yesterday.	see	past	past	pl	0
+She bought a new bicycle.	buy	past	past	sg	0
+Our team won the match!	win	past	past	sg	0
+He does not eat meat.	eat	base	present	sg	0
+They didn't see the sign.	see	base	past	pl	0
+I can't find my keys.	find	base	present	sg	0
+She won't forget your birthday.	forget	base	future	sg	0
+We usually walk to school.	walk	base	present	pl	0
+The baby slept well.	sleep	past	past	sg	0
+Tomorrow I will visit my aunt.	visit	base	future	sg	0
+The wind blew all night.	blow	past	past	sg	0
+I’m reading a report.	read	ing	present	sg	0
+She's writing a letter.	write	ing	present	sg	0
+The dogs aren't barking today.	bark	ing	present	pl	0
+The lights were shining brightly.	shine	ing	past	pl	0
+My friends were swimming in the lake.	swim	ing	past	pl	0
+They have been waiting outside.	wait	ing	present	pl	0
+Our train will be leaving soon.	leave	ing	future	sg	0
+The crowd is cheering!	cheer	ing	present	sg	0
+The storm has broken the window.	break	participle	present	sg	0
+The door was opened by a guard.	open	participle	past	sg	0
+The letters were sent yesterday.	send	participle	past	pl	0
+The guests had already left.	leave	participle	past	pl	0
+We have never ridden a horse.	ride	participle	present	pl	0
+He has just cut his finger.	cut	participle	present	sg	0
+My sister will have finished the book by Friday.	finish	participle	future	sg	0
+They haven't eaten yet.	eat	participle	present	pl	0
+Did Liam take my keys?	take	base	past	sg	1
+Was she sleeping?	sleep	ing	past	sg	1
+Have the children gone home?	go	participle	present	pl	1
+Where do the teachers work?	work	base	present	pl	1
+Why didn't he call last night?	call	base	past	sg	1
+Who is driving the bus?	drive	ing	present	sg	1
+Can these birds fly?	fly	base	present	pl	1
+Will they arrive on time?	arrive	base	future	pl	1

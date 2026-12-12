@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Три грамматики · KL4</title>
+  <style>
+    :root {
+      --navy:#102739; --green:#bdfaab; --muted:#415d6d; --line:#c8d5d9; --teal:#086956;
+      background:#f6f8f6; color:var(--navy); font:clamp(16px,1.33vw,20px)/1.4 "Segoe UI",Arial,sans-serif;
+    }
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    body { margin:auto; width:min(93%,63rem) }
+    h1,h2,p { margin:0 }
+    h1 { font-size:clamp(1.7rem,3.8vw,2.4rem); line-height:1.13; letter-spacing:-.03em }
+    h2 { font-size:1.12rem; line-height:1.25 }
+    p { color:var(--muted) }
+    code,#analysis b { font-family:Consolas,"Courier New",monospace }
+    header,footer,.row,.group { display:flex; align-items:center; gap:1rem }
+    header,footer,.row { justify-content:space-between }
+    header,footer { font-size:.84rem; color:var(--muted); padding:.85rem 0 }
+    header { border-bottom:1px solid var(--line) }
+    header strong,.label { letter-spacing:.075em; font-weight:700; font-size:.78rem; text-transform:uppercase }
+    header strong { color:var(--navy) }
+    footer { border-top:1px solid var(--line); font-size:.8rem }
+    button,a,summary,.picker select { cursor:pointer; font:inherit; color:inherit }
+    button,a { border-radius:.4rem; border:1px solid var(--line); padding:.6rem .9rem; font-weight:650; background:white }
+    a { background:var(--navy); color:white; border:0; text-decoration:none }
+    a:hover { background:#28506a }
+    :focus-visible { outline:.2rem solid #21826b; outline-offset:.2rem }
+    main { padding:1.1rem 0 1.4rem }
+    .source { background:var(--navy); color:white; border-radius:.65rem; margin-top:1rem; padding:1rem 1.35rem }
+    .source .label { color:#d5e2e8 }
+    .picker { position:relative; display:flex; align-items:center; gap:1rem; width:fit-content; color:var(--green) }
+    .picker span { font-size:1.52rem; line-height:1.15; font-weight:650; overflow-wrap:anywhere; padding:.3rem 0 }
+    .picker::after { content:""; border:solid currentColor; border-width:0 .14rem .14rem 0; width:.5rem; height:.5rem; transform:rotate(45deg); flex:none }
+    .picker select { position:absolute; inset:0; width:100%; height:100%; opacity:0; color:var(--navy) }
+    .picker:focus-within,.source button:focus-visible { outline:2px solid white; outline-offset:3px }
+    .source .group { gap:.45rem; flex:none }
+    .source button { background:transparent; color:white; border-color:#698997; line-height:1; font-size:1.3rem; padding:0; width:2.55rem; height:2.55rem }
+    .source button:hover { background:#325165 }
+    #position { font-variant-numeric:tabular-nums; margin-right:.45rem; font-size:.9rem }
+    .legend { padding:.9rem 0; flex-wrap:wrap; border-bottom:1px solid var(--line); font-size:.85rem; gap:.65rem }
+    .legend .group { gap:.55rem; flex-wrap:wrap }
+    .legend label { display:flex; gap:.4rem; align-items:center; cursor:pointer }
+    input { accent-color:var(--teal); margin:0; width:1rem; height:1rem }
+    .legend span { padding:.14rem .48rem; border-radius:.22rem; font-weight:600 }
+    .number { background:#ddecff; color:#104ba8 }
+    .tense { background:#ffe5c7; color:#863800 }
+    .joint { background:#eeddfc; color:#6d2796 }
+    .columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem }
+    #models { gap:0; margin:1.25rem 0 }
+    article { padding-inline:1.1rem }
+    article:first-child { padding-left:0 }
+    article:last-child { padding-right:0 }
+    article+article { border-left:1px solid var(--line) }
+    article p { font-size:.86rem; margin-top:.22rem }
+    article code { display:block; font-size:1.1rem; line-height:1.65; margin-top:.75rem; overflow-wrap:anywhere }
+    article b { font-weight:700 }
+    article mark { padding:0; font-weight:inherit }
+    .plain b,.plain mark { background:none; color:inherit; font-weight:inherit }
+    #analysis { border-block:1px solid var(--line); font-size:.9rem }
+    summary { padding:.85rem 0; font-weight:650 }
+    summary::marker { color:var(--teal) }
+    #order { margin-left:.7rem; font-size:1.05em; word-spacing:-.12em }
+    #check { color:var(--teal); float:right; font-weight:600 }
+    #check.issue { color:#863800 }
+    #analysis p { margin-bottom:.8rem; font-size:.95em }
+    #clauses { margin-bottom:.9rem }
+    #clauses div { display:flex; flex-wrap:wrap; column-gap:1.25rem; padding:.6rem .7rem; background:#e9efed }
+    #clauses div+div { border-top:1px solid var(--line) }
+    #clauses code { font-size:1.1em }
+    .sound { margin:1.15rem 0 .75rem; flex-wrap:wrap; gap:.45rem 1rem }
+    .sound p { font-size:.9rem; flex:1 1 17rem }
+    .sound p span { color:var(--navy); font-weight:650 }
+    #first { color:var(--teal); background:none; border:none; font-size:.85rem; padding:.25rem 0; text-decoration:underline; text-underline-offset:.2em }
+    #players button { display:flex; align-items:center; gap:.65rem; font-size:.92rem; min-height:2.8rem; position:relative }
+    #players button:hover { background:#e4f9e1; border-color:var(--teal) }
+    #players button[aria-pressed=true] { border-color:var(--teal); background:var(--green) }
+    #players button::before { content:""; border-block:.37rem solid transparent; border-left:.58rem solid var(--teal) }
+    #players button[aria-pressed=true]::before { height:.76rem; width:.18rem; border:none; border-inline:.2rem solid var(--teal) }
+    #players button::after { content:""; position:absolute; left:1%; bottom:0; height:.17rem; width:var(--played,0%); background:var(--teal) }
+    #players small { margin-left:auto; color:var(--muted); font-variant-numeric:tabular-nums }
+    @media(max-width:980px) {
+      #models { grid-template-columns:1fr; margin:.2rem 0 }
+      article { display:grid; grid-template-columns:12rem 1fr; align-items:start; gap:1rem; padding:1rem 0 }
+      article+article { border:none; border-top:1px solid var(--line) }
+      article code { margin-top:0 }
+    }
+    @media(max-width:760px) {
+      body { width:92% }
+      .columns { grid-template-columns:1fr; gap:.5rem }
+      header { gap:.4rem }
+      header strong { font-size:.72rem; letter-spacing:.045em }
+      header a { padding:.6rem; white-space:nowrap; font-size:.8rem }
+      footer { flex-direction:column; gap:.3rem; align-items:flex-start }
+      h1 { font-size:1.65rem }
+      .source { padding:1rem; position:relative }
+      .source>div:first-child { width:100% }
+      .source .label { font-size:.72rem; line-height:2.25rem }
+      .source .group { position:absolute; top:.6rem; right:.7rem }
+      .source button { width:2.45rem; height:2.45rem }
+      #position { font-size:.78rem; margin-right:0 }
+      .picker { margin-top:.45rem; gap:.75rem; width:100%; justify-content:space-between }
+      .picker span { font-size:1.25rem }
+      .legend,.legend .group { gap:.5rem }
+      .legend span { padding:.12rem .32rem }
+      article { display:block; padding:.9rem 0 }
+      article h2 { font-size:1.03rem }
+      article code { margin-top:.38rem; font-size:1.05rem; line-height:1.5 }
+      #check { float:none; display:block; margin-top:.35rem }
+      .sound p { flex-basis:100% }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>KL4 &nbsp; / &nbsp; Криптоланг</strong>
+    <a href="learn.html">18 упражнений →</a>
+  </header>
+  <main>
+    <h1>Один текст, три грамматики</h1>
+    <p id="missing">Не удалось загрузить примеры. Проверьте, что examples.js лежит рядом с index.html и в браузере включён JavaScript.</p>
+    <div id="lab" hidden>
+      <div class="row source">
+        <div>
+          <div class="label">Выбор примера</div>
+          <label class="picker">
+            <span lang="en" aria-hidden="true" id="english"></span>
+            <select id="example" aria-label="Выберите английский текст"></select>
+          </label>
+        </div>
+        <div class="group">
+          <span id="position"></span>
+          <button id="prev" aria-label="Предыдущий пример">←</button>
+          <button id="next" aria-label="Следующий пример">→</button>
+        </div>
+      </div>
+      <div class="row legend">
+        <div class="group">
+          <span class="number">Число</span>
+          <span class="tense">Время</span>
+          <span class="joint">Число и время вместе</span>
+        </div>
+        <label><input type="checkbox" id="highlight" checked> Выделить глаголы</label>
+      </div>
+      <div class="columns" id="models" aria-live="polite"></div>
+      <details id="analysis">
+        <summary>Порядок слов <code id="order"></code><span id="check"></span></summary>
+        <div id="clauses"></div>
+        <p>В начале каждой части предложения стоит служебная частица. Она помогает восстановить исходный порядок слов и форму глагола. В этих примерах все три модели используют один порядок слов.</p>
+        <p><b>S</b> — подлежащее, <b>V</b> — основной глагол, <b>O</b> — дополнение или обстоятельство, <b>A</b> — вспомогательный глагол, <b>N</b> — отрицание, <b>W</b> — вопросительное слово. Повтор буквы обозначает несколько слов с одной ролью.</p>
+      </details>
+      <section>
+        <div class="row sound">
+          <h2>Как звучит KL4</h2>
+          <p>В трёх записях звучит перевод фраз <span lang="en">«She walked. They walked. They walk.»</span></p>
+          <button id="first" hidden>Показать текст записи</button>
+        </div>
+        <div class="columns" id="players"></div>
+        <p id="error" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span>Публичный ключ для всех примеров · <code>kryptolang-demo</code></span>
+    <span>Открытый перевод сохраняет повторы и не защищает сообщение.</span>
+  </footer>
+  <script src="examples.js"></script>
+  <script>
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const items = window.KL4_EXAMPLES?.items;
+  const models = {
+    agglutinative:["Агглютинативная", "Два суффикса для числа и времени."],
+    fusional:["Фузионная", "Одно окончание для двух признаков."],
+    analytic:["Аналитическая", "Две частицы перед глаголом."]
+  };
+  const tenses = {past:"прошедшее", present:"настоящее", future:"будущее"};
+  const numbers = {sg:"ед. ч.", pl:"мн. ч."};
+  const picker = byId("example");
+
+  function part(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+
+  function marker(text, kind, title) {
+    const node = part("mark", text);
+    node.className = kind;
+    node.title = title;
+    return node;
+  }
+
+  // The key used for these examples puts number before tense.
+  function verbForm(model, clause) {
+    const {verb, lemma, number, tense} = clause;
+    const label = numbers[number] + " · " + tenses[tense] + " время";
+    const word = document.createElement("b");
+    word.title = lemma + " · " + label;
+    const num = s => marker(s, "number", numbers[number]);
+    const time = s => marker(s, "tense", tenses[tense] + " время");
+    if (model === "agglutinative") {
+      word.append(verb.slice(0, -3), num(verb.at(-3)), time(verb.slice(-2)));
+    } else if (model === "fusional") {
+      word.append(verb.slice(0, -2), marker(verb.slice(-2), "joint", label));
+    } else {
+      const [n, t, root] = verb.split(" ");
+      word.append(num(n), " ", time(t), " ", root);
+    }
+    return word;
+  }
+
+  function translation(model, {body, clauses}) {
+    const text = document.createElement("code");
+    let offset = 0;
+    for (const clause of clauses) {
+      const start = body.indexOf(clause.verb, offset);
+      const prefix = body.slice(offset, start);
+      if (prefix.startsWith(". ")) text.append(". ", document.createElement("br"), prefix.slice(2));
+      else text.append(prefix);
+      text.append(verbForm(model, clause));
+      offset = start + clause.verb.length;
+    }
+    text.append(body.slice(offset));
+    return text;
+  }
+
+  function explain(item) {
+    const clauses = item.models.agglutinative.clauses;
+    const patterns = clauses.map(c => c.source + " → " + c.target);
+    byId("order").textContent = [...new Set(patterns)].join(" · ");
+    const exact = Object.values(item.models).every(m => m.restored === item.english);
+    byId("check").textContent = exact ? "✓ Все три модели восстановили исходный текст" : "Обратный перевод отличается от оригинала";
+    byId("check").classList.toggle("issue", !exact);
+    byId("clauses").replaceChildren();
+    clauses.forEach((c, i) => {
+      const row = document.createElement("div");
+      row.append(part("code", patterns[i]), part("span", "Частица «" + c.cue + "»"),
+        part("strong", c.lemma), part("span", tenses[c.tense] + " время · " + numbers[c.number]));
+      byId("clauses").append(row);
+    });
+  }
+
+  function show(index) {
+    picker.selectedIndex = (index + items.length) % items.length;
+    const item = items[picker.selectedIndex];
+    byId("english").textContent = item.english;
+    byId("position").textContent = (picker.selectedIndex + 1) + " / " + items.length;
+    byId("first").hidden = picker.selectedIndex === 0;
+    byId("models").replaceChildren();
+    for (const [model, [name, description]] of Object.entries(models)) {
+      const article = document.createElement("article");
+      const heading = document.createElement("div");
+      heading.append(part("h2", name), part("p", description));
+      article.append(heading, translation(model, item.models[model]));
+      byId("models").append(article);
+    }
+    explain(item);
+  }
+
+  function player(model, name) {
+    const button = part("button", name);
+    const audio = new Audio();
+    audio.preload = "metadata";
+    audio.src = model + ".wav";
+    const clock = part("small", "");
+    button.setAttribute("aria-pressed", "false");
+    button.append(clock, audio);
+    audio.onloadedmetadata = () => { clock.textContent = Math.round(audio.duration) + " с"; };
+    audio.ontimeupdate = () => {
+      button.style.setProperty("--played", (audio.currentTime / audio.duration * 98 || 0) + "%");
+    };
+    audio.onplay = () => {
+      for (const other of document.querySelectorAll("audio")) {
+        if (other !== audio && !other.paused) other.pause();
+      }
+      button.setAttribute("aria-pressed", "true");
+    };
+    audio.onpause = () => button.setAttribute("aria-pressed", "false");
+    button.onclick = async () => {
+      byId("error").textContent = "";
+      if (!audio.paused) return audio.pause();
+      try { await audio.play(); }
+      catch (error) {
+        if (error.name !== "AbortError") byId("error").textContent = "Не удалось воспроизвести " + model + ".wav";
+      }
+    };
+    byId("players").append(button);
+  }
+
+  if (window.KL4_EXAMPLES?.version === 1 && Array.isArray(items) && items.length) {
+    items.forEach(item => picker.append(part("option", item.english)));
+    picker.onchange = () => show(picker.selectedIndex);
+    byId("prev").onclick = () => show(picker.selectedIndex - 1);
+    byId("next").onclick = () => show(picker.selectedIndex + 1);
+    byId("first").onclick = () => show(0);
+    const highlight = byId("highlight");
+    highlight.onchange = () => byId("models").classList.toggle("plain", !highlight.checked);
+    for (const [model, [name]] of Object.entries(models)) player(model, name);
+    show(0);
+    byId("missing").hidden = true;
+    byId("lab").hidden = false;
+  }
+  </script>
+</body>
+</html>
