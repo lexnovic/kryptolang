@@ -1,31 +1,33 @@
-# KL3 · Формы английских глаголов и утечка через длину
+# KL3 study 1 · What verb forms and packet lengths reveal
 
-Продолжение исследования — [генерация и разбор новых глаголов](PRODUCTIVE.md).
+With the demo key, `went` becomes `leruse` and `sang` becomes `telase`. The last syllable links the two past forms. The first two syllables of `leruse` link it to `go`. A reader can spot both relationships without knowing any English translations.
 
-**Что получилось.** В открытом переводе KL3 можно связать `go` с `went` и узнать, что `went` и `sang` занимают одну и ту же позицию в таблице форм. Для этого достаточно сравнить части слов. Если при передаче видна только длина, у всех 400 словоформ вариант с четырьмя явными окончаниями даёт одинаковый размер. В смешанном словаре этот размер выдаёт, что слово входит в таблицу.
+Giving every form a six-letter spelling hides the difference between forms from an observer who sees **only packet length**. Mix in other words and the same length reveals which words belong to the verb table.
 
-## Повторить опыт
+## Reproduce the study
 
-Из корня проекта в Windows с установленными [зависимостями](../requirements.txt) выполните
+Follow the [setup instructions](../README.md#quick-start), then run these commands from the repository root with the environment active.
 
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab
-.\.venv\Scripts\python.exe -m kl3_lab --text "I went home. She goes home."
-.\.venv\Scripts\python.exe -m kl3_lab --text "go" --short
-.\.venv\Scripts\python.exe -m kl3_lab --json
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```sh
+python -m kl3_lab
+python -m kl3_lab --text "I went home. She goes home."
+python -m kl3_lab --text "go" --short
+python -m kl3_lab --json
+python -m unittest discover -s tests -p "test_kl3_experiment.py"
 ```
 
-Первая команда печатает результаты. В JSON есть все 400 наблюдений (`rows`), итоговые метрики (`modes`) и контрольный опыт (`control`). Демонстрационный ключ `kryptolang-demo` публичен. KL3 работает отдельно от HTTP API и форматов KL1 и KL2. Открытый перевод **не шифрует и не проверяет подлинность**. В лаборатории рассчитывается размер возможного пакета, новый протокол передачи не создаётся.
+The first command prints a summary. The JSON contains 400 observations in `rows`, aggregate results in `modes`, a vocabulary comparison in `control` and six complete examples in `sentences`. The demo passphrase is `kryptolang-demo`.
 
-## 1. Что видно в открытом переводе
+KL3 produces bare, unauthenticated translations. The [experiment](experiment.py) **models** packet lengths using KL2 framing. KL3 has no encrypted packet format or HTTP endpoint.
 
-Участники используют одинаковый ключ, [таблицу v1](../data/kl3_verbs_v1.tsv) и вариант языка. В таблице 50 правильных и 50 неправильных глаголов. У каждого указаны начальная форма, простое прошедшее время, форма на `-ing` и третье лицо единственного числа настоящего времени. Все 400 написаний различны. Таблица составлена вручную для опыта. Выбраны варианты `burned` и `dreamed`. Формы вроде `cut` с одинаковым написанием в нескольких колонках исключены.
+## Reading the bare translation
 
-В [KL3](language.py) ключ задаёт две независимые перестановки с разными метками HMAC. Из 1 024 двусложных корней каждому глаголу назначается один уникальный корень. Из 32 слогов выбираются четыре общих показателя формы. В варианте `short` показатель начальной формы опускается. В `fixed` он присутствует, поэтому у каждого слова шесть букв. Пробелов внутри слова нет.
+The [v1 table](../data/kl3_verbs_v1.tsv) contains 50 regular and 50 irregular English verbs. Each row gives the base, simple past, `-ing` form and third-person singular present. All 400 spellings are distinct. The hand-built table uses `burned` and `dreamed` and excludes verbs such as `cut` whose forms would repeat across columns.
 
-| Глагол | Начальная | Прошедшее | Форма на -ing | Третье лицо |
-|---|---|---|---|---|
+The [codec](language.py) uses separate HMAC labels for two keyed permutations. One assigns a unique two-syllable root to each verb from a pool of 1,024. The other chooses four shared markers from 32 syllables. In `fixed` mode every form has a marker. In `short` mode the base has none. Bold letters show the roots in `fixed` mode.
+
+| Lemma | Base | Past | -ing | Third person |
+| --- | --- | --- | --- | --- |
 | go | **leru**nu | **leru**se | **leru**ka | **leru**re |
 | sing | **tela**nu | **tela**se | **tela**ka | **tela**re |
 | play | **sali**nu | **sali**se | **sali**ka | **sali**re |
@@ -33,76 +35,74 @@
 ```python
 from kl3_lab import KL3
 
-language = KL3("kryptolang-demo")  # mark_base=False selects short
+language = KL3("kryptolang-demo")  # Use mark_base=False for short mode.
 assert language.translate("went") == "leruse"
 assert language.translate_back("leruse") == "went"
-message = "We sang.  Я пел!\r\n"
+message = "We sang.  The café was full!\r\n"
 assert language.translate_back(language.translate(message)) == message
 ```
 
-При переводе предложений применяется обратимая перестановка блоков. Регистр сохраняется. Неизвестные слова, смешанный регистр, пробелы и знаки препинания можно восстановить с помощью отдельной побайтовой записи с префиксом `a`. Кодек сопоставляет написания без анализа контекста. Например, `saw` всегда получает форму из ряда `see`, даже если это существительное «пила». Восстановится исходное написание.
+Both participants need the same passphrase, table and `mark_base` setting. The codec reorders blocks of tokens and preserves capitalization. It uses a separate spelling prefixed with `a` for unknown words, mixed case, punctuation and explicit whitespace. It reads `saw` as a form of `see` even in `a saw`. The original spelling still survives.
 
-### Проверка родства без ключа
+### Can a reader group the forms without the key?
 
-Сравниваем все 79 800 неупорядоченных пар разных строк. Совпадение первых двух слогов предсказывает общий глагол. Совпадение последнего слога в KL2 или окончания после корня в KL3 предсказывает одинаковую грамматическую форму. Пустое окончание в `short` тоже считается значением. Эталон берём из таблицы.
+There are 79,800 unordered pairs of different rows. Matching first two syllables predict a shared lemma. Matching last syllables in KL2 or matching markers after the root in KL3 predict a shared role. The empty marker in `short` counts as a value. The table supplies the correct labels.
 
-| Что проверяем | Вариант | Верные совпадения | Ложные совпадения | Пропуски |
-|---|---|---:|---:|---:|
-| Общий глагол | KL2 | 537 | 742 | 63 |
-| Общий глагол | KL3, оба | 600 | 0 | 0 |
-| Одинаковая форма | KL2 | 11 930 | 729 | 7 870 |
-| Одинаковая форма | KL3, оба | 19 800 | 0 | 0 |
+| Prediction | Encoding | True matches | False matches | Missed matches |
+| --- | --- | ---: | ---: | ---: |
+| Same lemma | KL2 | 537 | 742 | 63 |
+| Same lemma | Both KL3 modes | 600 | 0 | 0 |
+| Same role | KL2 | 11,930 | 729 | 7,870 |
+| Same role | Both KL3 modes | 19,800 | 0 | 0 |
 
-Из 50 пар «начальная форма и прошедшее время» для неправильных глаголов совпали 31 в KL2 и 50 в KL3. Для правильных совпали все 50 в обоих языках. Это проверка конкретного правила сравнения. Идеальное разделение KL3 задано конструкцией и проверено на встроенной таблице. Оно не доказывает способности распознавать новые глаголы. Наблюдатель видит равенство маркеров, но само совпадение не называет время или глагол.
+For base–past pairs, KL2 linked 31 of 50 irregular verbs and KL3 linked all 50. Both linked all 50 regular verbs. KL3 assigns roots using the very table being scored. These perfect matches say little about [unseen verbs](PRODUCTIVE.md). Equality alone also leaves the actual English lemma and role unnamed.
 
-## 2. Что выдаёт длина при передаче
+## What packet length reveals
 
-Каждое слово образует отдельное сообщение. Каждая строка имеет одинаковый вес. Моделируем одинаковую упаковку для всех вариантов. К длине полезной нагрузки в байтах добавляем 12 байт nonce и 16 байт тега. После Base64 без знаков `=` добавляем четыре символа префикса. [Тест](../tests/test_kl3_experiment.py) сверяет формулу с реальными пакетами KL2 для всех 400 форм.
+Each equally weighted word forms one message. Add 12 bytes for a nonce and 16 for a tag to the payload, encode as unpadded Base64 and add four characters for `kl2.`. For a payload of `B` bytes, the resulting size is `4 + ceil(4 × (B + 28) / 3)`. A [regression test](../tests/test_kl3_experiment.py) checks this formula against real KL2 packets for all 400 forms.
 
-| Содержимое до шифрования | Средняя длина пакета, символы | Различимые пары из 14 594 | Биты о форме | Биты о форме при известной длине слова |
-|---|---:|---:|---:|---:|
-| Исходный UTF-8 | 49,03 | 0 | 0,4943 | 0 |
-| KL2 | 61,60 | 5 036 | 0,1436 | 0,6907 |
-| KL3 short | 49,25 | 4 521 | 0,8113 | 0,5977 |
-| KL3 fixed | 50,00 | 0 | 0 | 0 |
+| Payload | Mean characters | Distinguishable pairs of 14,594 | Role bits | Extra role bits given length |
+| --- | ---: | ---: | ---: | ---: |
+| Original UTF-8 | 49.03 | 0 | 0.4943 | 0 |
+| KL2 | 61.60 | 5,036 | 0.1436 | 0.6907 |
+| KL3 short | 49.25 | 4,521 | 0.8113 | 0.5977 |
+| KL3 fixed | 50.00 | 0 | 0 | 0 |
 
-* **Различимые пары** считаются среди пар с одинаковой исходной длиной. Наблюдатель знает два возможных слова. Если размеры пакетов различны, длина однозначно выбирает одно из них. Это не доля прочитанных сообщений.
-* **Биты о форме** — эмпирическая взаимная информация `I(F;S)`, где `F` обозначает одну из четырёх форм, а `S` размер пакета. Она показывает, насколько в среднем снижается неопределённость относительно формы. До наблюдения она равна 2 битам.
-* **При известной длине** `L` измеряется дополнительная информация `I(F;S|L) = I(F;(L,S)) − I(F;L)`. Например, при прямом шифровании длина слова сама связана с формой, но размер пакета ничего сверх неё не сообщает.
+- **Distinguishable pairs** count two possible English words of the same length whose packets differ in size. An observer who knows both candidates can then tell which was sent. The count measures comparisons between candidates.
+- **Role bits** measure empirical mutual information `I(F; S)` between role `F` and packet size `S`. The four equally frequent roles start with two bits of uncertainty.
+- **Extra role bits given length** measure `I(F; S | L) = I(F; (L, S)) − I(F; L)` for English length `L`. For raw UTF-8, the English length already accounts for all the information in packet size.
 
-В `short` начальная форма даёт 47 символов, все прочие дают 50. Переход на `fixed` стоит в среднем 0,75 символа и убирает это различие. Показатель 0 бит относится только к выбранному наблюдению, свойству и выборке.
+In `short` mode the base takes 47 characters and the other forms take 50. Marking the base costs 0.75 characters on average and removes this difference. The zero in the last row applies only to this feature, sample and observation.
 
-## 3. Смешанный словарь и цена выравнивания
+## What changes in a mixed vocabulary?
 
-Среди [10 000 английских слов](../data/vocabulary_en_v1.txt) есть 377 форм из таблицы. В `fixed` они занимают 6 байт, остальные занимают `1 + 3k` байт. Из-за этого размер в 50 символов **точно выдаёт принадлежность к таблице**. Базовая неопределённость этого двоичного признака равна всего 0,2316 бита из-за малой доли знакомых форм.
+Of the [10,000 English entries](../data/vocabulary_en_v1.txt), 377 occur in the verb table. Their `fixed` translations take six bytes. Every other entry takes `1 + 3k` bytes for an integer `k`. A 50-character packet therefore identifies a table member exactly. Membership starts with only 0.231646 bits of uncertainty because members are rare.
 
-Моделируем дополнение перевода нулевыми байтами до ближайшего кратного указанному шагу перед шифрованием. Уже кратная длина сохраняется. Открытая запись не содержит нулевых байтов, поэтому добавленные байты можно однозначно удалить.
+The padding control adds zero bytes to the translation up to the next multiple of the indicated step. Aligned lengths stay unchanged. Bare translations contain no zero bytes, so removing this padding is unambiguous.
 
-| Вариант | Средняя длина, символы | Различимые пары из 6 140 705 | Биты о принадлежности к таблице |
-|---|---:|---:|---:|
-| Исходный UTF-8 | 50,90 | 0 | 0,016884 |
-| KL2 | 68,66 | 2 013 002 | 0,030800 |
-| KL2 побуквенно | 69,71 | 0 | 0,016884 |
-| KL3 fixed | 69,19 | 2 266 266 | 0,231646 |
-| KL3 fixed, шаг 8 байт | 73,60 | 1 570 931 | 0,191402 |
-| KL3 fixed, шаг 16 байт | 78,15 | 799 985 | 0,060248 |
-| KL3 fixed, шаг 32 байта | 86,65 | 23 135 | 0,003533 |
-| KL3 fixed, шаг 64 байта | 127,00 | 0 | 0 |
+| Payload | Mean characters | Distinguishable pairs of 6,140,705 | Membership bits |
+| --- | ---: | ---: | ---: |
+| Original UTF-8 | 50.90 | 0 | 0.016884 |
+| KL2 | 68.66 | 2,013,002 | 0.030800 |
+| KL2 letter by letter | 69.71 | 0 | 0.016884 |
+| KL3 fixed | 69.19 | 2,266,266 | 0.231646 |
+| Fixed, 8-byte step | 73.60 | 1,570,931 | 0.191402 |
+| Fixed, 16-byte step | 78.15 | 799,985 | 0.060248 |
+| Fixed, 32-byte step | 86.65 | 23,135 | 0.003533 |
+| Fixed, 64-byte step | 127.00 | 0 | 0 |
 
-Контроль орфографии воспроизводит прошлый опыт. Есть 989 пар, где к основе длиной хотя бы две буквы буквально добавляется `ed` или `ing`. Во всех 989 парах сохраняется полный префикс и в KL2, и при побуквенной записи. Сюда попадает даже `not → noted`, поэтому такая проверка сама по себе не измеряет морфологическое родство.
+A spelling control finds 989 pairs where adding `ed` or `ing` to at least two letters gives another entry. Both KL2 and letter-by-letter spelling preserve the full prefix in all 989 pairs. Even `not → noted` qualifies, so this test alone cannot establish grammatical kinship.
 
-## 4. Почему размер целой фразы меняет результат
+## Why whole sentences change the result
 
-В каждой паре меняется только глагол. У `walk` и `hike` по четыре буквы, но только первый есть в таблице KL3. В ячейках указаны расчётные размеры пакетов для двух фраз в символах, сначала с `walk`, затем с `hike`. Примеры специально подобраны для проверки границ блоков.
+`walk` and `hike` both have four letters. Only `walk` occurs in the KL3 table. Each cell gives modeled packet sizes in characters, first for `walk` and then for `hike`. The examples deliberately straddle padding boundaries.
 
-| Фраза | Без дополнения | Шаг 16 | Шаг 32 | Шаг 64 |
-|---|---:|---:|---:|---:|
+| Sentence | No padding | 16 bytes | 32 bytes | 64 bytes |
+| --- | ---: | ---: | ---: | ---: |
 | We … . | 67 / 76 | 84 / 84 | 84 / 84 | 127 / 127 |
 | We … together. | 102 / 111 | 106 / 127 | 127 / 127 | 127 / 127 |
 | They … every Sunday. | 124 / 134 | 127 / 148 | 127 / 170 | 127 / 212 |
 
-В последней паре переводы занимают 62 и 69 байт. При шаге 64 один помещается в первый блок, а для другого нужны два. Так возвращается различимость даже при шаге, который скрыл разницу между всеми одиночными словами. Все шесть наблюдений доступны в `sentences` в JSON.
+The last two translations take 62 and 69 bytes. A 64-byte step puts one in a single block and the other in two. The step that equalized every isolated word leaves a visible difference here. An independent sentence corpus would let us measure how often this happens and separate the effects of word count and table membership.
 
-**Следующий опыт.** Проверить частоту таких переходов на независимой выборке предложений с разной долей знакомых глаголов. Отдельно измерить связь размеров с количеством слов и с наличием знакомой формы.
-
-[Код эксперимента](experiment.py) · [Подсчёт метрик](metrics.py) · [Происхождение словаря](../data/README.md)
+[Metrics](metrics.py) · [Data sources](../data/README.md) · [Next study · New verbs](PRODUCTIVE.md)

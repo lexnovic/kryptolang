@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Как звучит KL3? · Kryptolang</title>
+  <title>What does KL3 sound like? · Kryptolang</title>
   <style>
     :root {
       --paper: #faf8f0;
@@ -205,29 +205,29 @@
       </svg>
       Kryptolang
     </div>
-    <div class="eyebrow">Синтетическая речь</div>
+    <div class="eyebrow">Synthetic speech</div>
   </header>
   <main>
     <div class="intro">
       <div>
-        <h1>Как звучит KL3<span>?</span></h1>
-        <p>Четыре фонетических профиля с одной демонстрационной фразой-паролем.</p>
+        <h1>What does KL3 sound like<span>?</span></h1>
+        <p>Hear the same verb in four sound profiles, all generated with one demo key.</p>
       </div>
       <button id="all" type="button" class="all" hidden>
         <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path/></svg>
-        <span>Слушать подряд</span>
+        <span>Play all</span>
       </button>
     </div>
-    <noscript>Для выбора примеров и воспроизведения звука нужен JavaScript.</noscript>
+    <noscript>Enable JavaScript to choose examples and play audio.</noscript>
     <p id="error" class="error" role="alert" hidden></p>
     <div id="demo" hidden>
       <div class="controls">
         <label class="source" for="lemma">
-          <span class="eyebrow">Английская основа</span>
+          <span class="eyebrow">English lemma</span>
           <span class="select-line"><select id="lemma" lang="en"></select></span>
         </label>
         <fieldset>
-          <legend class="eyebrow">Грамматическая форма</legend>
+          <legend class="eyebrow">Verb form</legend>
           <div class="roles" id="roles"></div>
         </fieldset>
       </div>
@@ -235,36 +235,36 @@
         <caption class="sr" id="caption" aria-live="polite"></caption>
         <thead class="eyebrow">
           <tr>
-            <th scope="col">Профиль</th>
-            <th scope="col">Слово KL3</th>
-            <th scope="col">Слоги и ударение</th>
-            <th scope="col">Транскрипция IPA</th>
-            <th scope="col"><span class="sr">Воспроизведение</span></th>
+            <th scope="col">Profile</th>
+            <th scope="col">KL3 word</th>
+            <th scope="col">Syllables and stress</th>
+            <th scope="col">IPA transcription</th>
+            <th scope="col"><span class="sr">Playback</span></th>
           </tr>
         </thead>
         <tbody id="profiles"></tbody>
       </table>
       <div class="foot">
-        <p><strong>Ударный слог</strong> выделен цветом и подчёркнут.</p>
-        <p class="keys">1–4 — слушать профиль &nbsp;·&nbsp; Esc — остановить</p>
+        <p><strong>The stressed syllable</strong> is highlighted and underlined.</p>
+        <p class="keys">1–4 to play a profile &nbsp;·&nbsp; Esc to stop</p>
       </div>
       <section class="observation" aria-labelledby="question">
-        <h2 id="question">Что выдаёт ударение?</h2>
+        <h2 id="question">What does stress reveal?</h2>
         <p>
-          <label for="stress">Слышим ударение на</label>
+          <label for="stress">Stress falls on</label>
           <span class="select-line"><select id="stress"></select></span>
-          от начала слова. <span id="candidates" aria-live="polite"></span>
+          from the start of the word. <span id="candidates" aria-live="polite"></span>
         </p>
       </section>
       <details>
-        <summary>Как читать буквы в разных профилях</summary>
+        <summary>How to read each profile</summary>
         <div class="readings" id="readings"></div>
       </details>
       <p class="sr" role="status" id="status"></p>
       <audio id="audio" preload="none"></audio>
     </div>
   </main>
-  <footer>Открытый перевод KL3 не защищает переписку.</footer>
+  <footer>Bare KL3 translations offer no message protection.</footer>
   <script src="examples.js"></script>
   <script>
     'use strict';
@@ -272,8 +272,8 @@
     const lemma = byId('lemma'), stress = byId('stress');
     const all = byId('all'), audio = byId('audio'), error = byId('error');
     const roles = [
-      ['base', 'Начальная'], ['past', 'Прошедшее время'],
-      ['ing', 'Форма на -ing'], ['third', '3-е лицо, ед. ч.']
+      ['base', 'Base'], ['past', 'Past tense'],
+      ['ing', '-ing form'], ['third', 'Third person singular']
     ];
     const playIcon = 'M6 3L21 12L6 21Z';
     const queueIcon = 'M1 4H15V6H1ZM1 10H12V12H1ZM1 16H10V18H1ZM15 10L24 16L15 22Z';
@@ -299,17 +299,17 @@
       all.setAttribute('aria-pressed', String(playing));
       all.querySelector('path').setAttribute('d', playing ? stopIcon : queueIcon);
       all.querySelector('span').textContent = playing
-        ? (sequence ? 'Стоп · ' + (current + 1) + ' из ' + rows.length : 'Остановить')
-        : 'Слушать подряд';
+        ? (sequence ? 'Stop · ' + (current + 1) + ' of ' + rows.length : 'Stop')
+        : 'Play all';
       rows.forEach(({tr, button, profile}, i) => {
         const active = i === current;
         tr.classList.toggle('active', active);
         button.setAttribute('aria-pressed', String(active));
-        button.setAttribute('aria-label', (active ? 'Остановить' : 'Слушать') +
-          ' профиль «' + profile.name + '»');
+        button.setAttribute('aria-label', (active ? 'Stop' : 'Play') +
+          ' the ' + profile.name + ' profile');
         button.querySelector('path').setAttribute('d', active ? stopIcon : playIcon);
       });
-      byId('status').textContent = playing ? 'Звучит профиль «' + rows[current].profile.name + '»' : '';
+      byId('status').textContent = playing ? 'Playing the ' + rows[current].profile.name + ' profile' : '';
     }
 
     function stop() {
@@ -331,9 +331,9 @@
         if (token !== generation) return;
         stop();
         const reason = err?.name === 'NotAllowedError'
-          ? 'Браузер заблокировал звук. Нажмите кнопку у нужного профиля.'
-          : 'Проверьте файл «' + file + '» в папке с примерами.';
-        showError('Не удалось воспроизвести профиль «' + profile.name + '». ' + reason);
+          ? 'Your browser blocked audio. Press the play button for a profile.'
+          : 'Check that ' + file + ' is in the examples folder.'
+        showError('Could not play the ' + profile.name + ' profile. ' + reason);
       };
       try {
         const url = new URL(file, document.baseURI);
@@ -361,10 +361,10 @@
 
     function showCandidates() {
       const matching = rows.filter(({profile}) => item.variants[profile.id].stress === Number(stress.value));
-      const names = matching.map(({profile}) => '«' + profile.name + '»');
-      byId('candidates').textContent = 'Для «' + item.english + '» ' +
-        (matching.length === 1 ? 'подходит ' : 'подходят ') +
-        new Intl.ListFormat('ru').format(names) + '.';
+      const names = matching.map(({profile}) => '“' + profile.name + '”');
+      byId('candidates').textContent = 'For “' + item.english + '”, ' +
+        (matching.length === 1 ? 'the matching profile is ' : 'the matching profiles are ') +
+        new Intl.ListFormat('en').format(names) + '.';
     }
 
     function render() {
@@ -378,7 +378,7 @@
         input.disabled = !forms.has(id);
         english.textContent = forms.get(id)?.english || '—';
       }
-      byId('caption').textContent = 'Произношение формы «' + item.english + '» в KL3';
+      byId('caption').textContent = 'KL3 pronunciations of “' + item.english + '”';
       const positions = new Map();
       for (const {profile, word, parts, ipa} of rows) {
         const v = item.variants[profile.id];
@@ -389,14 +389,14 @@
           if (i) append(parts, 'span', 'dot', '·');
           append(parts, 'span', i === v.stress ? 'strong' : '', s);
         });
-        append(parts, 'span', 'sr', '. Ударный слог номер ' + (v.stress + 1));
+        append(parts, 'span', 'sr', '. Stress on syllable ' + (v.stress + 1));
         positions.set(v.stress, (positions.get(v.stress) || 0) + 1);
       }
-      // Начинаем со случая, в котором по одному ударению труднее различить профили.
+      // Start with the stress position shared by the most profiles.
       stress.replaceChildren();
       let most = 0;
       for (const pos of [...positions.keys()].sort((a,b) => a - b)) {
-        stress.add(new Option((pos + 1) + '-м слоге', String(pos)));
+        stress.add(new Option('syllable ' + (pos + 1), String(pos)));
         if (positions.get(pos) > most) {
           most = positions.get(pos);
           stress.value = String(pos);
@@ -464,7 +464,7 @@
     try {
       setup(window.KL3);
     } catch (err) {
-      showError('Не удалось открыть примеры KL3. Проверьте файл examples.js рядом с этой страницей.');
+      showError('Could not load the KL3 examples. Keep examples.js next to this page.');
       console.error(err);
     }
   </script>

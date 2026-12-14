@@ -2,27 +2,27 @@ window.KL3 = {
   "profiles": [
     {
       "id": "initial",
-      "name": "Начальный",
-      "stress": "На первом слоге",
-      "description": "y звучит как /ɨ/, r как /ɾ/. Буквы x нет."
+      "name": "Initial",
+      "stress": "First syllable",
+      "description": "Read y as /ɨ/ and r as /ɾ/. This profile omits x."
     },
     {
       "id": "penult",
-      "name": "Предпоследний",
-      "stress": "На предпоследнем слоге",
-      "description": "y звучит как /ɛ/, r как /r/. Буквы w нет."
+      "name": "Penult",
+      "stress": "Second-to-last syllable",
+      "description": "Read y as /ɛ/ and r as /r/. This profile omits w."
     },
     {
       "id": "final",
-      "name": "Конечный",
-      "stress": "На последнем слоге",
-      "description": "y звучит как /ɨ/, r как /r/. Буквы j нет."
+      "name": "Final",
+      "stress": "Last syllable",
+      "description": "Read y as /ɨ/ and r as /r/. This profile omits j."
     },
     {
       "id": "heavy",
-      "name": "Подвижный",
-      "stress": "На последнем закрытом слоге, иначе на первом",
-      "description": "y звучит как /ɛ/, r как /ɾ/. Буквы h нет."
+      "name": "Heavy",
+      "stress": "Last closed syllable, or the first if all are open",
+      "description": "Read y as /ɛ/ and r as /ɾ/. This profile omits h."
     }
   ],
   "items": [

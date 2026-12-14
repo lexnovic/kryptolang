@@ -1,63 +1,77 @@
-# Криптоланг. Что выдаёт форма слова?
+# Kryptolang · What does a word reveal?
 
-Сначала открой [презентацию](Kryptolang.pptx) в режиме докладчика. Заметки к 11 слайдам рассчитаны примерно на восемь минут выступления. [PDF со слайдами](Kryptolang-slides.pdf) пригодится, если на компьютере нет PowerPoint. Если работаешь из архива, распакуй его полностью и открой папку `talk`. Всё для выступления работает без интернета.
+Can you tell `go go` from `go do` if you cannot read either word? This eight-minute talk uses KL3 to show how repeated words, roots, endings and stress give clues to an observer.
 
-## Текст и демонстрации
+## Present the talk
 
-- [Доклад в Word](Kryptolang.docx) можно править. [PDF на восьми страницах](Kryptolang.pdf) удобно печатать. [Исходный текст](Report.md) содержит те же таблицы и ссылки на литературу.
-- [Памятка для печати](Defense.pdf) содержит демонстрацию, тайминг и ответы на семь вопросов, включая смысл двух бит и ограничения опыта. Из [текстовой версии](Defense.md) можно скопировать код.
-- На слайде 4 открой [опыт с двумя фразами](demo.html). Предложи аудитории отличить `go go` от `go do`. Для слайда 11 пригодится замена одной гласной. Примеры на странице вычислены заранее.
-- На слайде 9 открой [прослушивание](listen.html). Нужны соседние `examples.js` и `audio/`. Выбери `flarn` и послушай все четыре варианта. Для короткого выступления можно отдельно включить [запись четырёх вариантов подряд](flarn.wav).
-- На слайде 10 попроси определить профиль по `resobu`. Само написание подходит всем четырём. Ударение `re-so-BU` оставляет только `final`.
+Extract the full project and open the `talk` folder. Start the [11-slide PowerPoint deck](Kryptolang.pptx) in Presenter View for speaker notes or use the [slide PDF](Kryptolang-slides.pdf). All demonstrations run offline.
 
-На слайдах 1–8 и 11 используется Syllabic. В новом режиме Phonetic написания другие, поскольку меняются алфавит и ключевые метки. Опыт с повторением и замена маркера работают в обоих режимах.
+| Slides | What to show |
+| --- | --- |
+| 1–3 | Trace `went` from its lemma `go` to the Syllabic spelling `mofewo`. |
+| 4–6 | Open [the two-message experiment](demo.html). Ask the audience to choose between `go go` and `go do`. Compare how three encodings handle the first letter. |
+| 7–8 | Compare story word lengths, then the modeled packet sizes for `travel` and `hiking`. |
+| 9 | Open [the listening page](listen.html), select `flarn` and press **Play all**. Keep `examples.js` and `audio/` beside the page. The [four readings in one WAV](flarn.wav) also work on their own. |
+| 10 | Ask which profiles allow `resobu`. All four do. Add stress as `re-so-BU` and only `final` fits. |
+| 11 | Return to [Change a vowel](demo.html). Copy the ending from `did` and watch `go` become `went`. |
 
-## Повторить расчёты
+The spelling examples on slides 1–8 and 11 use Syllabic. Phonetic uses different alphabets and key derivation labels. Both modes show repetition and accept the marker change. The browser examples are precomputed.
 
-Понадобится Python 3.10 или новее. Из корня проекта в PowerShell выполни первые две команды, если окружение ещё не подготовлено. Все опыты используют локальные данные. Ключ демонстрации `kryptolang-demo` публичный.
+### Reading and print copies
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m kl3_lab.defense
-.\.venv\Scripts\python.exe -m kl3_lab --productive
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic
-.\.venv\Scripts\python.exe -m unittest discover -s tests
+- Read the [report](Report.md), edit the [Word document](Kryptolang.docx) or print the [eight-page PDF](Kryptolang.pdf). All three include the measurement tables and references.
+- The [presenter's guide](Defense.md) includes a one-minute demo, a running order and seven questions with answers. The [two-page PDF](Defense.pdf) is sized for printing.
+- Inspect the [recorded measurements](results.json) or reproduce them locally.
+
+## Reproduce the results
+
+Use Python 3.10 or later and the [project environment](../README.md#quick-start). Run these commands from the repository root. The demo passphrase `kryptolang-demo` is public.
+
+```sh
+python -m kl3_lab.defense
+python -m kl3_lab --productive
+python -m kl3_lab --syllabic
+python -m kl3_lab --phonetic
+python -m unittest discover -s tests
 ```
 
-Команда `defense` сначала показывает открытые переводы, затем проверяет реальный пакет KL2. Сравнение длин пакетов в остальных опытах использует математическую модель. Все значения модели относятся к отправке одного слова в пакете. KL3 не реализует шифрование целого сообщения.
+`kl3_lab.defense` shows both bare translations and then checks a real KL2 packet. The other studies calculate hypothetical sizes for a single word per packet. KL3 has no whole-message encryption API.
 
-Подробные результаты [сохранены в JSON](results.json). Этой командой можно сверить их с новым запуском без перезаписи файлов.
+To compare a fresh profile study with the published data without overwriting anything, run this Python snippet from the project root.
 
-```powershell
-.\.venv\Scripts\python.exe -c "import json, pathlib; from kl3_lab.profile_study import run_profiles; print(run_profiles() == json.loads(pathlib.Path('talk/results.json').read_bytes()))"
+```python
+import json
+from pathlib import Path
+from kl3_lab.profile_study import run_profiles
+
+saved = json.loads(Path("talk/results.json").read_bytes())
+assert run_profiles() == saved
 ```
 
-В той же версии Python при совпадении увидишь `True`. При отличиях проверь числа с плавающей точкой и версии исходных корпусов. Для вывода всех полей в терминал используй `python -m kl3_lab --phonetic --json` в активном окружении.
+If the comparison fails, check the corpus versions and floating-point values. `python -m kl3_lab --phonetic --json` prints all fields.
 
-| Поле JSON | Как читать |
-|---|---|
-| `english` и `profiles.*.lengths` | Длины английских и искусственных слов в трёх выборках |
-| `profiles.*.family` и `role` | Для пар слов указаны верные совпадения, ложные совпадения и пропуски |
-| `packet`, `padding` и `inventory_padding` внутри профиля | Размеры и различимость пар до и после дополнения. Шаг 1 означает исходный размер |
-| `recognition.keys` и `batches` | 64 публичных ключа и разбиение 170 основ на 10 групп |
-| `channels.spelling` и `channels.stress` внутри `recognition` | Только запись или запись с точным местом ударения |
-| `unique` и `remaining` | Сколько раз остался один кандидат и как распределились размеры множеств кандидатов |
-| `uniform_guess_success` | Среднее обратное число оставшихся профилей при случайном выборе из них |
-| `lower_bound_bits` и `profile_bits` | Нижняя оценка по числу кандидатов и эмпирическая взаимная информация между истинным профилем и набором кандидатов |
+| JSON field | Meaning |
+| --- | --- |
+| `english` and `profiles.*.lengths` | English and KL3 lengths in three samples |
+| `profiles.*.family` and `profiles.*.role` | True matches, false matches and missed matches between forms |
+| `packet`, `padding` and `inventory_padding` in a profile | Modeled sizes and distinguishable pairs. Step 1 leaves the size unchanged. |
+| `recognition.keys` and `recognition.batches` | 64 public keys and 170 lemmas divided into ten groups |
+| `recognition.channels.spelling` and `recognition.channels.stress` | Written forms alone or written forms with exact stress positions |
+| `unique` and `remaining` | Trials with one candidate and the distribution of candidate counts |
+| `uniform_guess_success` | Mean probability of success when choosing uniformly among the remaining profiles |
+| `lower_bound_bits` and `profile_bits` | A bound based on candidate counts and the empirical mutual information between the true profile and the candidate set |
 
-Доли на слайде 10 вычислены как `unique / trials`. Все профили представлены поровну. Берутся первые 16 ключей для каждого результата автоматического выбора. В каждой из десяти групп прогоняются пересекающиеся префиксы из 1, 2, 4, 8 и 16 слов. Уровни выборки зависимы. В статистике нет распознавания аудиофайлов, подбора пароля или восстановления секретного ключа.
+Slide 10 reports `unique / trials`. The study keeps the first 16 keys that select each profile. Each key uses the same ten batches and overlapping prefixes of 1, 2, 4, 8 and 16 words. These observations are dependent. The program reads exact stress positions from the rules. It does not recognize speech or recover passwords.
 
-## Поменять звучание
+## Choose a sound profile
 
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic --lemma flarn
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic penult --text "I went. She flarned."
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic --lemma go --ask-key
+```sh
+python -m kl3_lab --phonetic --lemma flarn
+python -m kl3_lab --phonetic penult --text "I went. She flarned."
+python -m kl3_lab --phonetic --lemma go --ask-key
 ```
 
-В режиме `auto` ключ выбирает профиль. Можно зафиксировать `initial`, `penult`, `final` или `heavy` самостоятельно. Для эксперимента используй учебную фразу. Оба участника должны выбрать один и тот же вариант. Пунктуация, числа, смешанный регистр и символы за пределами ASCII обратимо передаются отдельно. Слоговая разметка для них не строится.
+`--phonetic` alone uses `auto` for examples, so the key selects the profile. Specify `initial`, `penult`, `final` or `heavy` to override it. Use a practice passphrase and the same settings on both sides. Punctuation, numbers, mixed case and non-ASCII tokens use a reversible literal spelling without syllable annotations.
 
 ```python
 from kl3_lab import ProductiveKL3
@@ -73,17 +87,19 @@ assert len(compatible(form)) == 4
 assert compatible(form, reading.stress) == {"final"}
 ```
 
-Чтобы сгенерировать дополнительные примеры речи, установи необязательный пакет eSpeak NG. Команда с `--wav` создаёт новый файл, существующий файл останется целым. Команда `python -m kl3_lab.samples` заново создаёт комплект примеров в `talk/`, заменяя файлы записей и `examples.js`.
+## Generate audio
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install espeakng-loader==0.2.4
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic heavy --lemma walk --wav walk-heavy.wav
+The existing 128 clips need only a browser. Install the optional eSpeak NG package to make your own recordings.
+
+```sh
+python -m pip install espeakng-loader==0.2.4
+python -m kl3_lab --phonetic heavy --lemma walk --wav walk-heavy.wav
 ```
 
-Синтезатор читает заданные фонемы. Запись иллюстрирует правила условно. Естественность речи, акцент и разборчивость на слух не оценивались.
+`--wav` writes a new file and refuses to replace an existing one. To rebuild the entire listening set, run `python -m kl3_lab.samples`. This replaces `talk/examples.js`, `talk/flarn.wav` and the recordings in `talk/audio/`. The synthesizer reads supplied phonemes. The study did not evaluate naturalness, accent or intelligibility for listeners.
 
-## Код и данные
+## Code and data
 
-[Правила произношения](../kl3_lab/phonetics.py) · [Нумерация корней](../kl3_lab/syllabic.py) · [Методика измерений](../kl3_lab/profile_study.py) · [Опыты с сообщениями](../kl3_lab/defense.py) · [Пакеты KL2](../kryptolang.py)
+[Pronunciation rules](../kl3_lab/phonetics.py) · [Root numbering](../kl3_lab/syllabic.py) · [Profile study](../kl3_lab/profile_study.py) · [Message experiments](../kl3_lab/defense.py) · [KL2 packets](../kryptolang.py)
 
-[Морфология](../kl3_lab/REPORT.md) · [Новые глаголы](../kl3_lab/PRODUCTIVE.md) · [Длина слова](../kl3_lab/SYLLABIC.md) · [Происхождение словаря](../data/README.md) · [Контрольные формы](../data/kl3_unseen_v1.tsv) · [Рассказ](../kl2-1000-words/original.txt)
+[Verb forms](../kl3_lab/REPORT.md) · [New verbs](../kl3_lab/PRODUCTIVE.md) · [Word length](../kl3_lab/SYLLABIC.md) · [Data sources](../data/README.md) · [Held-out forms](../data/kl3_unseen_v1.tsv) · [Story](../kl2-1000-words/original.txt)

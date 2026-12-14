@@ -1,12 +1,12 @@
-# KL3 · Памятка к защите
+# KL3 · Presenter's guide
 
-**Главный тезис.** Общий корень помогает заметить родство слов в KL3. Этой же подсказкой пользуется посторонний наблюдатель. Мы измерили, что он может узнать по записи и ударению.
+**The main point.** A shared root helps a learner recognize related words. An observer can use the same clue. The experiments measure what spelling, packet length and stress reveal.
 
-## Демонстрация за минуту
+## One-minute demonstration
 
-Открой [опыт с двумя фразами](demo.html) в браузере или запусти из корня проекта `.\.venv\Scripts\python.exe -m kl3_lab.defense`. Команда также покажет, как KL2 проверяет изменённый пакет.
+Open [the two-message experiment](demo.html) in a browser or run `python -m kl3_lab.defense` from the repository root. The command also shows how KL2 handles a modified packet.
 
-Для показа по шагам можно выполнить в Python код ниже. Ключ демонстрации публичный. На слайде 4 показан режим Syllabic (`mofewe`), здесь включена фонетика (`resobu`). Проверка повторов работает в обоих режимах.
+For a live demonstration, run the Python lines below in order. The key is public. Slide 4 uses Syllabic (`mofewe`). Here we use Phonetic (`resobu`). The repetition test works in both.
 
 ```python
 from kl3_lab import ProductiveKL3
@@ -20,24 +20,33 @@ edited = k.translate("go")[:-1] + did[-1]
 print(edited, k.translate_back(edited))      # resobo went
 ```
 
-**Вопрос залу после первых двух строк вывода.** «Как без ключа отличить первое сообщение от второго?» Длины совпадают. Достаточно сравнить два слова между собой. При равновероятном выборе из этой пары наблюдатель узнаёт один бит и всегда отвечает верно.
+**Pause after the first two outputs.** Ask the audience how to tell the messages apart without the key. Their lengths match. Compare the two words within each message. For these two equally likely choices, this reveals one bit and always identifies the answer.
 
-**Затем показать ударение и подмену.** Написание `resobu` допускают все четыре профиля. Ударение на последнем слоге оставляет только `final`. Теперь берём последнее `o` из известного перевода `did` и меняем одну букву в `resobu`. Получатель читает `went`. Для такой подмены достаточно знать подходящее окончание.
+**Show stress and then change the ending.** All four profiles allow `resobu`. Stress on the last syllable leaves only `final`. Now copy the last `o` from the known translation of `did` into `resobu`. The reader gets `went`. Knowing a suitable ending is enough to make this change.
 
-## Трудные вопросы
+## Seven questions from the audience
 
-**Получается, что текст выдаёт всего два бита?** В режиме `auto` ключ определяет один из четырёх профилей. Знание профиля даёт до двух бит информации о ключе, максимум достигается при равных шансах. Профиль один на весь текст. Отдельно видны повторы, длины, общие корни и окончания. На 280 контрольных формах совпадение корней выдало 356 из 420 пар форм одного глагола. Общую утечку о содержании текста мы не измеряли.
+**Does the text reveal only two bits?** In `auto` mode the key selects one of four profiles. Learning the profile reveals at most two bits about the key, with the maximum at equal probabilities. That profile applies to the whole text. Repetition, lengths, roots and endings remain visible separately. On 280 held-out forms, root equality exposed 356 of 420 related pairs. The study did not measure total leakage about the text.
 
-**Почему 632 однозначных ответа, а успех выше?** По 16 словам без ударений в 632 из 640 опытов остаётся один профиль, ещё в восьми — два. При случайном выборе между двумя в среднем получаем ещё четыре попадания. Однозначных решений **98,75 %**, ожидаемый успех **636/640 = 99,375 %**. С точным ударением все 640 случаев однозначны.
+**Why is the expected success rate higher than 632 out of 640?** Given 16 words without stress, 632 trials leave one candidate and eight leave two. Guessing between the last two gives four more correct answers on average. The unique share is **98.75%**. Expected success is **636/640 = 99.375%**. With exact stress all 640 trials have one answer.
 
-**Тогда откуда 2,00 бита даже без ударения?** На этой выборке каждому встреченному набору кандидатов соответствовал один фактический профиль, даже если правила допускали два. Поэтому эмпирическая взаимная информация достигла 2 бит. Консервативная оценка по числу оставшихся вариантов на тех же данных равна `2 − 8/640 = 1,9875` бита. На новых данных совпадение может исчезнуть.
+**How can spelling alone still give 2.00 bits?** In this sample, every observed candidate set corresponded to one true profile, even when two profiles fit the rules. Empirical mutual information therefore reached two bits. The more conservative bound based on the number of candidates is `2 − 8/640 = 1.9875` bits. New data may break the association.
 
-**Почему даже короткое go разрастается до шести букв?** Мы объединили основы длиной 1–3 буквы в одну группу. Для них требуется 18 278 разных корней. В фонетическом режиме два открытых слога с фиксированным окончанием дают всего 19 × 6 × 19 = 2 166 корней. Шесть букв — выбор этой схемы. В рассказе из 1 000 слов средняя длина выросла с 4,364 до 7,697 буквы (+76,4 %). В диапазон 6–10 попали 958 слов. Считали слова с повторами, без упаковки.
+**Why does a short word like go take six letters?** One group covers all 18,278 lemmas of one to three letters. In Phonetic, two open syllables with a fixed final marker would allow only 19 × 6 × 19 = 2,166 roots. This design uses six letters. In the 1,000-word story the mean rose from 4.364 to 7.697 letters (+76.4%). Of those words, 958 had 6–10 letters. Counts include repeats and exclude packet framing.
 
-**Что остаётся видно после шифрования?** В модели KL2 по одному слову на пакет наблюдатель знает два возможных английских слова одинаковой длины. В 2 489 парах из 6 761 их можно различить по размеру пакета. Для целых фраз эту долю нужно измерять заново.
+**What stays visible after encryption?** In the KL2 size model the observer knows two English candidates of equal length. Sending one word at a time gives different packet sizes for 2,489 of 6,761 pairs. Whole sentences need their own measurement.
 
-**Можно ли обобщать результат?** В опыте с профилями 64 ключа, по 16 на профиль. Каждый проверяли на тех же десяти группах слов. Поэтому 640 наблюдений зависят друг от друга. Ударение известно точно из правил. Распознавание речи на слух здесь не проверяли.
+**How far can we generalize?** The profile study uses 64 keys, 16 per profile. Each key uses the same ten word groups, so the 640 observations are dependent. The program knows the exact stress position from the rules. Human listeners may hear something different.
 
-**Можно ли доверить KL3 секрет?** Открытая запись различима и допускает подмену. Даже точное восстановление исходного текста при честной передаче говорит лишь об обратимости. Для секретной переписки нужно отдельно защищать всё сообщение аутентифицированным шифрованием.
+**Can I trust bare KL3 with a secret?** The two-message example exposes repetition and the vowel edit changes the meaning. Exact recovery under honest delivery establishes reversibility. Private messages need authenticated encryption covering the full message.
 
-[Результаты](results.json) · [Методика](../kl3_lab/profile_study.py) · [Код перевода](../kl3_lab/productive.py)
+## Eight-minute running order
+
+| Time | Slides | What to do |
+| --- | --- | --- |
+| 0–2 min | 1–3 | Introduce the question and the observer. Trace the word `went`. |
+| 2–4 min | 4–6 | Ask the audience to distinguish the two messages. Show shared roots and the effect of permuting a whole lemma. |
+| 4–6 min | 7–8 | Explain the 76.4% increase and distinguish word length from packet size using `travel` and `hiking`. |
+| 6–8 min | 9–11 | Play `flarn.wav`. Compare 56 with 446 trials. Change one vowel and explain why the full message needs protection. |
+
+[Results](results.json) · [Study method](../kl3_lab/profile_study.py) · [Translation code](../kl3_lab/productive.py)

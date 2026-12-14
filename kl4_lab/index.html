@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Три грамматики · KL4</title>
+  <title>Three grammars · KL4</title>
   <style>
     :root {
       --navy:#102739; --green:#bdfaab; --muted:#415d6d; --line:#c8d5d9; --teal:#086956;
@@ -117,47 +117,47 @@
 </head>
 <body>
   <header>
-    <strong>KL4 &nbsp; / &nbsp; Криптоланг</strong>
-    <a href="learn.html">18 упражнений →</a>
+    <strong>KL4 &nbsp; / &nbsp; Kryptolang</strong>
+    <a href="learn.html">18 exercises →</a>
   </header>
   <main>
-    <h1>Один текст, три грамматики</h1>
-    <p id="missing">Не удалось загрузить примеры. Проверьте, что examples.js лежит рядом с index.html и в браузере включён JavaScript.</p>
+    <h1>One text, three grammars</h1>
+    <p id="missing">Could not load the examples. Keep examples.js next to index.html and enable JavaScript in your browser.</p>
     <div id="lab" hidden>
       <div class="row source">
         <div>
-          <div class="label">Выбор примера</div>
+          <div class="label">English example</div>
           <label class="picker">
             <span lang="en" aria-hidden="true" id="english"></span>
-            <select id="example" aria-label="Выберите английский текст"></select>
+            <select id="example" aria-label="Choose an English example"></select>
           </label>
         </div>
         <div class="group">
           <span id="position"></span>
-          <button id="prev" aria-label="Предыдущий пример">←</button>
-          <button id="next" aria-label="Следующий пример">→</button>
+          <button id="prev" aria-label="Previous example">←</button>
+          <button id="next" aria-label="Next example">→</button>
         </div>
       </div>
       <div class="row legend">
         <div class="group">
-          <span class="number">Число</span>
-          <span class="tense">Время</span>
-          <span class="joint">Число и время вместе</span>
+          <span class="number">Number</span>
+          <span class="tense">Tense</span>
+          <span class="joint">Number and tense together</span>
         </div>
-        <label><input type="checkbox" id="highlight" checked> Выделить глаголы</label>
+        <label><input type="checkbox" id="highlight" checked> Highlight verbs</label>
       </div>
       <div class="columns" id="models" aria-live="polite"></div>
       <details id="analysis">
-        <summary>Порядок слов <code id="order"></code><span id="check"></span></summary>
+        <summary>Word order <code id="order"></code><span id="check"></span></summary>
         <div id="clauses"></div>
-        <p>В начале каждой части предложения стоит служебная частица. Она помогает восстановить исходный порядок слов и форму глагола. В этих примерах все три модели используют один порядок слов.</p>
-        <p><b>S</b> — подлежащее, <b>V</b> — основной глагол, <b>O</b> — дополнение или обстоятельство, <b>A</b> — вспомогательный глагол, <b>N</b> — отрицание, <b>W</b> — вопросительное слово. Повтор буквы обозначает несколько слов с одной ролью.</p>
+        <p>A cue at the start of each clause helps the reader recover the English word order and verb form. All three models use the same word order in these examples.</p>
+        <p><b>S</b> = subject, <b>V</b> = main verb, <b>O</b> = object or adverbial, <b>A</b> = auxiliary, <b>N</b> = negation, <b>W</b> = question word. A repeated letter means several words share one role.</p>
       </details>
       <section>
         <div class="row sound">
-          <h2>Как звучит KL4</h2>
-          <p>В трёх записях звучит перевод фраз <span lang="en">«She walked. They walked. They walk.»</span></p>
-          <button id="first" hidden>Показать текст записи</button>
+          <h2>Listen to KL4</h2>
+          <p>All three clips translate <span lang="en">“She walked. They walked. They walk.”</span></p>
+          <button id="first" hidden>Show the recorded example</button>
         </div>
         <div class="columns" id="players"></div>
         <p id="error" role="status"></p>
@@ -165,8 +165,8 @@
     </div>
   </main>
   <footer>
-    <span>Публичный ключ для всех примеров · <code>kryptolang-demo</code></span>
-    <span>Открытый перевод сохраняет повторы и не защищает сообщение.</span>
+    <span>Public demo key · <code>kryptolang-demo</code></span>
+    <span>Bare translations reveal repetition and offer no message protection.</span>
   </footer>
   <script src="examples.js"></script>
   <script>
@@ -174,12 +174,12 @@
   const byId = id => document.getElementById(id);
   const items = window.KL4_EXAMPLES?.items;
   const models = {
-    agglutinative:["Агглютинативная", "Два суффикса для числа и времени."],
-    fusional:["Фузионная", "Одно окончание для двух признаков."],
-    analytic:["Аналитическая", "Две частицы перед глаголом."]
+    agglutinative:["Agglutinative", "Separate endings mark number and tense."],
+    fusional:["Fusional", "One ending marks both features."],
+    analytic:["Analytic", "Two particles precede the verb."]
   };
-  const tenses = {past:"прошедшее", present:"настоящее", future:"будущее"};
-  const numbers = {sg:"ед. ч.", pl:"мн. ч."};
+  const tenses = {past:"past", present:"present", future:"future"};
+  const numbers = {sg:"singular", pl:"plural"};
   const picker = byId("example");
 
   function part(tag, text) {
@@ -198,11 +198,11 @@
   // The key used for these examples puts number before tense.
   function verbForm(model, clause) {
     const {verb, lemma, number, tense} = clause;
-    const label = numbers[number] + " · " + tenses[tense] + " время";
+    const label = numbers[number] + " · " + tenses[tense] + " tense";
     const word = document.createElement("b");
     word.title = lemma + " · " + label;
     const num = s => marker(s, "number", numbers[number]);
-    const time = s => marker(s, "tense", tenses[tense] + " время");
+    const time = s => marker(s, "tense", tenses[tense] + " tense");
     if (model === "agglutinative") {
       word.append(verb.slice(0, -3), num(verb.at(-3)), time(verb.slice(-2)));
     } else if (model === "fusional") {
@@ -234,13 +234,13 @@
     const patterns = clauses.map(c => c.source + " → " + c.target);
     byId("order").textContent = [...new Set(patterns)].join(" · ");
     const exact = Object.values(item.models).every(m => m.restored === item.english);
-    byId("check").textContent = exact ? "✓ Все три модели восстановили исходный текст" : "Обратный перевод отличается от оригинала";
+    byId("check").textContent = exact ? "✓ All three models recovered the exact text" : "The recovered text differs from the original";
     byId("check").classList.toggle("issue", !exact);
     byId("clauses").replaceChildren();
     clauses.forEach((c, i) => {
       const row = document.createElement("div");
-      row.append(part("code", patterns[i]), part("span", "Частица «" + c.cue + "»"),
-        part("strong", c.lemma), part("span", tenses[c.tense] + " время · " + numbers[c.number]));
+      row.append(part("code", patterns[i]), part("span", "Cue “" + c.cue + "”"),
+        part("strong", c.lemma), part("span", tenses[c.tense] + " tense · " + numbers[c.number]));
       byId("clauses").append(row);
     });
   }
@@ -270,7 +270,7 @@
     const clock = part("small", "");
     button.setAttribute("aria-pressed", "false");
     button.append(clock, audio);
-    audio.onloadedmetadata = () => { clock.textContent = Math.round(audio.duration) + " с"; };
+    audio.onloadedmetadata = () => { clock.textContent = Math.round(audio.duration) + " s"; };
     audio.ontimeupdate = () => {
       button.style.setProperty("--played", (audio.currentTime / audio.duration * 98 || 0) + "%");
     };
@@ -286,7 +286,7 @@
       if (!audio.paused) return audio.pause();
       try { await audio.play(); }
       catch (error) {
-        if (error.name !== "AbortError") byId("error").textContent = "Не удалось воспроизвести " + model + ".wav";
+        if (error.name !== "AbortError") byId("error").textContent = "Could not play " + model + ".wav";
       }
     };
     byId("players").append(button);

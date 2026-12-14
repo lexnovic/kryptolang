@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Два опыта с KL3 · Криптоланг</title>
+<title>Two KL3 experiments · Kryptolang</title>
 <style>
   :root {
     --navy:#102739; --green:#bdfaab; --muted:#3f596a; --light:#abc1cf;
@@ -58,15 +58,15 @@
 </style>
 <header>
   <strong>KL3 &nbsp; / &nbsp; Syllabic</strong>
-  <nav aria-label="Выбрать опыт">
-    <button aria-pressed="true" aria-controls="guess">01 &nbsp; Повтор</button>
-    <button aria-pressed="false" aria-controls="edit">02 &nbsp; Подмена</button>
+  <nav aria-label="Choose an experiment">
+    <button aria-pressed="true" aria-controls="guess">01 &nbsp; Repetition</button>
+    <button aria-pressed="false" aria-controls="edit">02 &nbsp; Change a vowel</button>
   </nav>
 </header>
 <main>
   <section id="guess">
-    <h1>Какое сообщение отправили?</h1>
-    <p>Оба варианта равновероятны. Выберите исходную фразу по двум словам KL3.</p>
+    <h1>Which message did they send?</h1>
+    <p>Both messages are equally likely. Look at the two KL3 words and choose the original phrase.</p>
     <div class="stage">
       <div class="row"><span id="key"></span><span id="score"></span></div>
       <code id="message" aria-live="polite"></code>
@@ -74,26 +74,26 @@
     <div class="row actions">
       <button class="choice">go go</button>
       <button class="choice">go do</button>
-      <button id="again" class="primary" hidden>Ещё раз</button>
+      <button id="again" class="primary" hidden>Try again</button>
     </div>
     <p class="feedback" id="answer" role="status"></p>
   </section>
   <section id="edit" hidden>
-    <h1>Что изменит одна гласная?</h1>
-    <p>Скопируйте окончание прошедшего времени из перевода <b>did</b> в перевод <b>go</b>.</p>
+    <h1>What can one vowel change?</h1>
+    <p>Copy the past-tense marker from the translation of <b>did</b> to the translation of <b>go</b>.</p>
     <div class="stage">
-      <div class="row">Учебный ключ · kryptolang-demo</div>
+      <div class="row">Demo key · kryptolang-demo</div>
       <div class="words">
         <div><code>giham<em>o</em></code><b>did</b></div>
         <b aria-hidden="true">→</b>
         <div><code>mofew<em id="ending">e</em></code><b id="decoded">go</b></div>
       </div>
     </div>
-    <button class="primary" id="copy">Перенести окончание «o»</button>
+    <button class="primary" id="copy">Copy the “o” ending</button>
     <p class="feedback" id="result" role="status"></p>
   </section>
 </main>
-<footer><strong>Открытый KL3 без защиты</strong><span>Переводы подготовлены заранее. Страница работает без сети.</span></footer>
+<footer><strong>Bare KL3 offers no protection</strong><span>These examples were generated in advance. The page works offline.</span></footer>
 <script>
   // ProductiveKL3(key, syllabic=True).translate(...) for kl3_lab.lengths._KEYS.
   const examples = [
@@ -119,14 +119,14 @@
   const choices = document.querySelectorAll(".choice");
   let correct, sample, answered, wins = 0, trials = 0;
   function showScore() {
-    byId("score").textContent = `Верно ${wins} из ${trials}`;
+    byId("score").textContent = `Score · ${wins} of ${trials}`;
   }
   function round() {
     sample = examples[Math.floor(Math.random() * examples.length)];
     correct = Math.floor(Math.random() * 2);
     answered = false;
     byId("message").textContent = sample[correct + 1];
-    byId("key").textContent = "Учебный ключ скрыт до ответа";
+    byId("key").textContent = "Answer to reveal the demo key";
     byId("answer").textContent = "";
     byId("again").hidden = true;
     for (const button of choices) {
@@ -145,10 +145,10 @@
       for (const option of choices) option.disabled = true;
       choices[correct].classList.add("correct");
       showScore();
-      byId("key").textContent = "Учебный ключ · " + sample[0];
-      byId("answer").textContent = (i === correct ? "Верно. " : "Ошибка. ") +
-        (correct === 0 ? "Слова совпали. Отправили «go go»." : "Слова различаются. Отправили «go do».") +
-        " Для этой пары достаточно сравнить слова.";
+      byId("key").textContent = "Demo key · " + sample[0];
+      byId("answer").textContent = (i === correct ? "Correct. " : "Incorrect. ") +
+        (correct === 0 ? "The words match, so the message was “go go”." : "The words differ, so the message was “go do”.") +
+        " For this pair, comparing the words is enough.";
       byId("again").hidden = false;
     };
   });
@@ -158,9 +158,9 @@
     const changed = byId("ending").classList.toggle("changed");
     byId("ending").textContent = changed ? "o" : "e";
     byId("decoded").textContent = changed ? "went" : "go";
-    byId("copy").textContent = changed ? "Вернуть исходное слово" : "Перенести окончание «o»";
+    byId("copy").textContent = changed ? "Restore the original" : "Copy the “o” ending";
     byId("result").textContent = changed ?
-      "Получатель прочитал «went». Обе формы допустимы, поэтому KL3 пропустил подмену." : "";
+      "The reader gets “went”. Both forms are valid, so KL3 accepts the change." : "";
   };
 </script>
 </html>

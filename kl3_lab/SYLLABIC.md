@@ -1,22 +1,24 @@
-# KL3 · Короткие слова с общей основой
+# KL3 study 3 · Short words with shared roots
 
-**Опыт 3.** Цель — получить в среднем от 6 до 10 букв на слово, сохранить родственные формы и уменьшить сходство написаний у разных корней. В [рассказе из 1 000 слов](../kl2-1000-words/original.txt) среднее составило **7,70 буквы**, а 958 слов попали в диапазон. Результат относится к английской записи.
+Can a word stay short, keep its family resemblance and give away less about the spelling of unrelated roots? In the [1,000-word English story](../kl2-1000-words/original.txt), Syllabic averaged **7.70 letters per word**. **958 words** fell within the target of 6–10 letters.
 
-## Как попробовать
+## Try Syllabic
 
-В PowerShell из корня проекта
+After [setup](../README.md#quick-start), run these commands from the repository root.
 
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic --lemma flarn
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic --text "I flarned. She is flarning."
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic --json
+```sh
+python -m kl3_lab --syllabic --lemma flarn
+python -m kl3_lab --syllabic --text "I flarned. She is flarning."
+python -m kl3_lab --syllabic
+python -m kl3_lab --syllabic --json
 ```
 
-Последние две команды воспроизводят сравнение. Ключ демонстрации `kryptolang-demo` публичен. В JSON раздел `lengths` содержит длины слов, `modes` — результаты по каждому режиму и ключу, `minimum` — расчёт для сравнения без группировки длин.
+The last two commands reproduce the study. In the JSON, `lengths` describes word lengths, `modes` contains comparisons by encoding and key, and `minimum` gives the control without grouping adjacent lengths.
 
-| Основа | Начальная форма | Прошедшее время | Форма на -ing | Третье лицо |
-|---|---|---|---|---|
+With `kryptolang-demo`, only the last vowel changes across the four forms.
+
+| Lemma | Base | Past | -ing | Third person |
+| --- | --- | --- | --- | --- |
 | flarn | **zelehuc**e | **zelehuc**o | **zelehuc**u | **zelehuc**a |
 | go | **mofew**e | **mofew**o | **mofew**u | **mofew**a |
 | sing | **wehawop**e | **wehawop**o | **wehawop**u | **wehawop**a |
@@ -31,61 +33,61 @@ assert form == "zelehuco"
 assert reader.decode_form(form) == ("flarn", "past")
 assert reader.translate_back(form) == "flarned"
 
-message = "We flarned.  Я пел!\r\n"
+message = "We flarned.  Then we sang!\r\n"
 assert reader.translate_back(sender.translate(message)) == message
 ```
 
-Обеим сторонам нужны один режим, одинаковый ключ и прежние правила KL3 с [таблицей исключений и знакомых глаголов](../data/kl3_verbs_v1.tsv). Новые основы не добавляются в общую таблицу. Прежние Compact и SIV доступны как раньше.
+Both sides need the same mode, passphrase and [table of familiar verbs and exceptions](../data/kl3_verbs_v1.tsv). New lemmas require no updates to the table. [Compact and SIV](PRODUCTIVE.md) remain available.
 
-## Сколько букв получается
+## Word lengths
 
-Средние длины включают грамматическое окончание. Каждое слово измеряется отдельно без пробелов, пунктуации и упаковки. В рассказе учитываются повторы. Проверка обратимости дополнительно охватывает рассказ целиком вместе с пунктуацией и пробельными символами.
+Means include the grammatical ending and exclude spaces, punctuation and packet framing. Repeated words count each time they appear in the story. A separate round-trip check covers the entire story, including its layout.
 
-| Выборка | Английский | Compact | SIV | Syllabic | В диапазоне 6–10 | Максимум Syllabic |
-|---|---:|---:|---:|---:|---:|---:|
-| [280 контрольных форм](../data/kl3_unseen_v1.tsv) | 6,28 | 11,45 | 82,00 | **8,21** | 280 / 280 | 10 |
-| [Словарь](../data/vocabulary_en_v1.txt) | 6,93 | 14,58 | 86,45 | **9,98** | 7 296 / 10 000 | 19 |
-| [Рассказ](../kl2-1000-words/original.txt) | 4,36 | 10,19 | 82,68 | **7,70** | 958 / 1 000 | 17 |
+| Sample | English | Compact | SIV | Syllabic | Syllabic at 6–10 letters | Longest in Syllabic |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Held-out forms](../data/kl3_unseen_v1.tsv) | 6.28 | 11.45 | 82.00 | **8.21** | 280 / 280 | 10 |
+| [Inventory](../data/vocabulary_en_v1.txt) | 6.93 | 14.58 | 86.45 | **9.98** | 7,296 / 10,000 | 19 |
+| [Story](../kl2-1000-words/original.txt) | 4.36 | 10.19 | 82.68 | **7.70** | 958 / 1,000 | 17 |
 
-Границы групп длин выбраны с учётом этих выборок. Это измерение на материалах проекта. Для другого текста результат зависит от распределения длин основ. Формы в смешанном регистре, числа и текст вне ASCII по-прежнему используют отдельную буквальную запись.
+These samples informed the choice of length groups. Results on other texts depend on the distribution of lemma lengths. Mixed case, numbers and non-ASCII tokens still use a separate literal spelling.
 
-## Как работает запись
+## How a lemma becomes a root
 
-1. [Анализатор](morphology.py) подбирает основу и роль. Для неоднозначных слов можно явно передать их через `encode_form`.
-2. [Кодек](syllabic.py) однозначно нумерует латинские основы. У букв значения от 1 до 26, поэтому начальные `a` сохраняются.
-3. Ключ задаёт перестановку номеров. Для этого используется экспериментальная восьмираундовая сеть Фейстеля с HMAC-SHA-256. Перестановка работает на квадратной части множества доступных номеров. При чтении обратная перестановка восстанавливает номер.
-4. Номер выбирает корень с начальной согласной и группами из гласной и одной или двух согласных. В конце ставится одна из четырёх выбранных по ключу гласных. Это формальное правило чередования звуков. Удобство произношения людьми ещё предстоит проверить.
+1. The [analyzer](morphology.py) selects a lemma and role. Use `encode_form` to specify an ambiguous reading yourself.
+2. The [root encoder](syllabic.py) assigns a unique number to each lowercase ASCII lemma. Letters have values 1 through 26, so leading `a` characters survive.
+3. An experimental eight-round Feistel network with HMAC-SHA-256 permutes the numbers within a square subset of the available range. Decoding reverses the rounds.
+4. The number selects a root that starts with a consonant. Each following group contains a vowel and one or two consonants. One of four key-selected vowels marks the role at the end of the word.
 
-Доступны 19 начальных согласных, 95 вариантов группы из двух букв и 1 140 вариантов группы из трёх. Число продолжений длины `n` вычисляется по формуле `T(n) = 95 T(n−2) + 1140 T(n−3)`, где `T(0)=1`, `T(1)=0`, `T(2)=95`. Это позволяет выбрать нужный корень без хранения перечня всех слов. Для основ длиннее 64 букв используются блоки по 64 буквы с разделителем. Повторяющиеся полные блоки узнаваемы.
+There are 19 initial consonants, 95 two-letter groups and 1,140 three-letter groups. The number of possible tails of length `n` follows `T(n) = 95 T(n−2) + 1140 T(n−3)`, with `T(0) = 1`, `T(1) = 0` and `T(2) = 95`. Counting the options lets the encoder select a root without storing a list of words. Lemmas longer than 64 letters use blocks of up to 64 separated by `a`. Repeated full blocks remain recognizable.
 
-## Что удалось сохранить и скрыть
+## What remains visible
 
-На 280 контрольных формах все три режима дали одинаковые результаты при автоматическом разборе. По общему корню видны 356 из 420 пар форм одного глагола. Ложных совпадений между разными глаголами нет. Причина 64 пропусков — неоднозначность и ошибки [разбора английского написания](PRODUCTIVE.md). Получатель точно восстановил все 280 слов.
+With automatic analysis, all three modes recovered 280 of 280 spellings. Root equality revealed 356 of 420 pairs from the same verb and linked no unrelated verbs. The 64 misses came from [ambiguous or incorrect analyses](PRODUCTIVE.md#two-readings-of-the-same-word).
 
-Для другой проверки взяты 170 разных основ, по одной начальной форме на глагол. У 4 093 пар совпадает исходная длина. Внутри этих пар сравниваются первые две буквы переведённых корней и отдельно последние две буквы без маркера роли. Служебный префикс SIV пропускается. Частоты усреднены по восьми фиксированным демонстрационным ключам.
+For a second test, take one explicit base for each of 170 lemmas and compare the 4,093 equal-length pairs. Look for agreement in the first two or last two letters of the encoded roots, excluding the role marker and the fixed SIV prefix. The table gives average match rates over eight fixed demo keys.
 
-| Признак | Когда совпадает соответствующая буква оригинала | Когда она различается |
-|---|---:|---:|
-| Начало корня Compact | 100% | 0% |
-| Начало корня Syllabic | 0,92% | 1,15% |
-| Конец корня Compact | 100% | 0% |
-| Конец корня Syllabic | 0,47% | 0,36% |
+| Root letters compared | Corresponding English letter matches | English letter differs |
+| --- | ---: | ---: |
+| Compact, first two | 100% | 0% |
+| Syllabic, first two | 0.92% | 1.15% |
+| Compact, last two | 100% | 0% |
+| Syllabic, last two | 0.47% | 0.36% |
 
-Например, у двух разных английских глаголов с одной и той же первой буквой переводы в Compact всегда начинаются одинаково. В Syllabic на этой выборке совпадение начала перевода встречается почти так же часто, как у английских глаголов с разными первыми буквами. Это проверка двух конкретных признаков.
+Compact makes the English first letter predictable from a matching first syllable. In Syllabic, the root prefixes matched about as often whether the English initials agreed or differed. This comparison tests just two spelling features.
 
-## Зачем группировать длины
+## Why group lengths?
 
-Для основ из 1–3 букв выбрана длина слова 6, для 4–5 букв — 8, для 6–7 букв — 10. У более длинных основ используется минимальная ширина для всего класса длины. Вариант `minimum` показывает, что получилось бы без объединения соседних классов. Обе оценки используют одинаковый разбор.
+Lemmas with 1–3, 4–5 and 6–7 letters produce words of 6, 8 and 10 letters respectively. Longer lemmas use the smallest width that accommodates their entire length class. The `minimum` control keeps the same analysis and skips grouping adjacent classes.
 
-| Свойство | Минимальная ширина | Syllabic |
-|---|---:|---:|
-| Средняя длина в рассказе | 7,35 | 7,70 |
-| Средняя длина на 10 000 словах | 9,63 | 9,98 |
-| Различимые по размеру пары из 6 761 на 280 формах | 4 312 | 2 489 |
-| Дополнительная информация о роли при известной длине слова | 0,869 бита | 0,429 бита |
+| Measurement | Minimum width | Syllabic |
+| --- | ---: | ---: |
+| Mean letters in the story | 7.35 | 7.70 |
+| Mean letters in the 10,000-word inventory | 9.63 | 9.98 |
+| Distinguishable pairs among 6,761 equal-length pairs | 4,312 | 2,489 |
+| Extra role information given English length | 0.869 bits | 0.429 bits |
 
-В последнем опыте используется [модель упаковки KL2](REPORT.md) по одному слову на пакет. Известны два возможных английских слова одинаковой длины. Пара считается различимой, если размеры пакетов отличаются. Надбавка примерно в 0,35 буквы на слово в рассказе уменьшила число таких пар на контрольных формах на 42%.
+The last two rows use the [KL2 size model](REPORT.md#what-packet-length-reveals) with one held-out form per packet. An observer can distinguish two candidate words of equal English length when the packet sizes differ. Grouping added about 0.35 letters per story word and reduced the count of distinguishable pairs on the held-out forms by 42%.
 
-**Ограничения.** Открытый перевод сохраняет повторы, родство, грамматические маркеры и часть информации о длине. Грамматический маркер можно заменить другим допустимым маркером. Режим не обеспечивает проверку подлинности или гарантированную конфиденциальность. Сравнение длин с SIV не означает эквивалентной криптографической защиты.
+**Limits.** Repetition, shared roots, grammatical markers and some length information remain visible. Another valid marker can replace the original. Syllabic offers no authentication or guarantee of confidentiality. Similar word lengths imply nothing about cryptographic strength. Whether people can pronounce the words easily remains an open question.
 
-[Код измерений](lengths.py) · [Тесты обратимости](../tests/test_kl3_syllabic.py) · [Тесты метрик](../tests/test_kl3_lengths.py)
+[Measurements](lengths.py) · [Round-trip tests](../tests/test_kl3_syllabic.py) · [Metric tests](../tests/test_kl3_lengths.py) · [Next study · Sound profiles](../talk/README.md)

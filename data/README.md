@@ -1,4 +1,23 @@
-# English vocabulary profiles
+# English vocabulary and evaluation data
+
+The default [KL2 language](../README.md#how-kl2-works) spells tokens directly. The files here supply the older KL1 profiles and the KL3 and KL4 experiments.
+
+## Lab datasets
+
+| File | Rows | Purpose |
+| --- | ---: | --- |
+| [kl3_verbs_v1.tsv](kl3_verbs_v1.tsv) | 100 | Four distinct forms per verb, with 50 regular and 50 irregular verbs. The KL3 reader uses this table. |
+| [kl3_unseen_v1.tsv](kl3_unseen_v1.tsv) | 70 | Held-out forms for 50 regular, 10 invented and 10 irregular verbs. None of the 280 spellings occur in the first table. |
+| [kl4_clauses_v1.tsv](kl4_clauses_v1.tsv) | 56 | Hand-labeled development examples for the English clause parser. |
+| [kl4_unseen_clauses_v1.tsv](kl4_unseen_clauses_v1.tsv) | 24 | A separate set labeled before the follow-up evaluation. |
+
+The KL3 columns are `base`, `past`, `ing`, `third` and `kind`. The [new-verb study](../kl3_lab/PRODUCTIVE.md) scores generation and analysis separately. The held-out table is unnecessary for translating messages.
+
+The KL4 tables pair each `sentence` with the main verb's `lemma` and surface `form`, the clause's `tense`, the subject's `number` (`sg` or `pl`) and a `question` flag (0 or 1). The [evaluation](../kl4_lab/evaluation.py) requires all five labels to match and supplies the question mark to the parser. The labels treat `you` as singular and `every morning` or `every evening` as habitual present.
+
+The [1,000-word story](../kl2-1000-words/original.txt) provides continuous text for both labs. The studies count repeated words each time they appear. They also check recovery of the complete text, including punctuation and whitespace.
+
+## KL1 vocabulary profiles
 
 | Profile size | Inventory | Order |
 | --- | --- | --- |

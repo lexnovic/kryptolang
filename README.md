@@ -1,139 +1,153 @@
 # Kryptolang
 
-Kryptolang is an experimental keyed language. Its default format, **kl2**, has an open vocabulary. Two installations with the same passphrase can read a new word on its first appearance, including in their first message. Both work offline using rules shipped with the program.
+Kryptolang turns text into a made-up language and recovers the original spelling, punctuation and whitespace. Two people with the same passphrase and rules can exchange a word they have never seen before. Everything runs locally.
 
-The passphrase determines an ordered alphabet of 256 three-letter syllables and separate syllables for the English spelling endings `-ed` and `-ing`. Each byte of a stem's UTF-8 spelling selects one syllable directly. A reader looks up each syllable's byte and restores the exact spelling. ASCII capitals use the uppercase form of the matching syllable. The same byte rule covers invented words, Unicode, punctuation and whitespace.
+With the public demo passphrase `kryptolang-demo`, the default **KL2** language spells `flarn` as `ituoriuluitoomu`. Add `-ed` and the translation gains `iri`. The **KL3** lab goes a step further. It gives `go` and `went` the same root. The **KL4** lab uses the surrounding sentence to decide which verb form to write.
 
-The ending rule applies to ASCII alphabetic words with at least two letters before a lowercase or uppercase ending. For example, the public demo key gives `flarn` the form `ituoriuluitoomu`, `flarned` adds `iri`, and `flarning` adds `opi`. This rule describes literal spelling. Irregular pairs such as `go` and `went` each retain their own spelling.
+| To try this | Start here |
+| --- | --- |
+| Translate text or exchange authenticated packets | [KL2 quick start](#quick-start) · [Python](#python-api) · [HTTP](#local-http-api) |
+| Explore verb forms, word length and pronunciation | [KL3 experiments](#kl3-verb-forms-and-sound) |
+| Compare three grammars or try 18 exercises | [KL4 guide](kl4_lab/README.md) |
+| Present the experiments or reproduce the figures | [Talk and demos](talk/README.md) · [Slides](talk/Kryptolang-slides.pdf) · [Report](talk/Report.md) |
+| Read older messages or rebuild the vocabulary | [KL1 compatibility](#earlier-formats) · [Data and attribution](data/README.md) |
 
-The grammar reorders blocks of tokens. A bare translation exposes recurring stems and endings. For private transport, a kl2 packet encrypts and authenticates the complete translation with AES-256-GCM, using a fresh 96-bit nonce and a separate key derived from the passphrase. The packet carries its version and sealed content. A receiver can read packets in any delivery order.
+**What stays visible?** Anyone looking at a bare translation can see patterns such as repeated words. Only `Kryptolang.encrypt` in the default KL2 mode encrypts and authenticates the whole translation. Packet length remains visible. The labs use public examples and provide no message authentication.
 
-## Run the demo
+## Quick start
 
-Use Python 3.10 or later. Open Windows PowerShell in the repository directory and run the demo.
+Use Python 3.10 or later. Run the commands from the repository root. After installation, the demo, labs and tests work offline.
+
+```sh
+git clone https://github.com/lexnovic/kryptolang.git
+cd kryptolang
+```
+
+**Windows PowerShell**
 
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe demo.py
-.\.venv\Scripts\python.exe demo.py --text "I see fire. Я вижу огонь!"
+.\.venv\Scripts\python.exe demo.py --text "I flarn. Yesterday I flarned. Now I am flarning."
 ```
 
-On macOS or Linux, create the environment with `python3 -m venv .venv` and use `.venv/bin/python` for the remaining commands. The demo prints sample dictionary entries, the generated word-order rules and a complete translation. It uses a public example passphrase. Supply `--ask-key` to enter your own passphrase at a hidden prompt.
+**macOS or Linux**
 
-## KL4 English grammar lab
-
-The [KL4 guide (Russian)](kl4_lab/README.md) covers key-selected syntax, three ways to express tense and number, reversible word families and [measured information leakage](kl4_lab/results.json). The open translation exposes structure and preserves punctuation and spacing. It provides no confidentiality or authentication. KL2 remains the default packet format.
-
-Open [the comparison](kl4_lab/index.html) or [the 18-question self-test](kl4_lab/learn.html) from a local checkout. The pages run offline with their neighbouring JavaScript and audio files.
-
-```powershell
-.\.venv\Scripts\python.exe -m kl4_lab --compare --text "She walked. They walked. They walk."
-.\.venv\Scripts\python.exe -m kl4_lab --lemma teach
-.\.venv\Scripts\python.exe -m kl4_lab --study
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python demo.py --text "I flarn. Yesterday I flarned. Now I am flarning."
 ```
 
-## KL3 morphology lab
+The demo prints the token dictionary, word order, translation and packet. It then verifies both round trips. The translation repeats across runs with the same key. The packet changes each time. Use `--ask-key` for a hidden passphrase prompt.
 
-The [offline experiment and results (Russian)](kl3_lab/REPORT.md) compare KL2 with two reversible encodings of [100 English verbs](data/kl3_verbs_v1.tsv). Try the public demo key with the following commands.
+In the rest of the guides, `python` means the interpreter in this environment. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash, or keep using the full interpreter path above.
 
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab
-.\.venv\Scripts\python.exe -m kl3_lab --text "I went home. She goes home."
-.\.venv\Scripts\python.exe -m kl3_lab --json
-```
+### Try it without Python
 
-KL3 exposes shared roots and grammatical markers by design. The lab models packet lengths using KL2 framing. It has no packet API. Existing KL1 and KL2 formats and HTTP defaults remain unchanged.
+Download or clone the whole project, extract it if necessary and open one of these files in a browser. Keep the JavaScript and audio files beside the pages. GitHub displays the HTML source.
 
-### New verbs
+- [Spot a repeated word](talk/demo.html) and see what happens when you change a vowel.
+- [Listen to four sound profiles](talk/listen.html) for eight verbs in four forms.
+- [Compare three grammars](kl4_lab/index.html) on 14 English examples.
+- [Take the 18-question self-test](kl4_lab/learn.html) and save your answers locally.
 
-The [second study (Russian)](kl3_lab/PRODUCTIVE.md) separates generation from an explicit lemma, inference from an isolated spelling, and exact recovery of text. The 70 [evaluation verbs](data/kl3_unseen_v1.tsv) are used only for scoring. Try any lowercase English or invented lemma.
-
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab --lemma flarn
-.\.venv\Scripts\python.exe -m kl3_lab --productive --text "I flarned. She is flarning."
-.\.venv\Scripts\python.exe -m kl3_lab --productive
-.\.venv\Scripts\python.exe -m kl3_lab --productive --json
-```
-
-Add `--siv` to `--lemma` or `--text` to compare deterministic AES-SIV roots with compact syllabic roots. This lab uses a public demo key. Even with a private key, the grammatical markers and message order remain unauthenticated.
-
-### Short syllabic words
-
-The [third study (Russian)](kl3_lab/SYLLABIC.md) measures word length and spelling similarities. In this opt-in mode each root encodes the whole lemma and a single final vowel marks its grammatical role. No new vocabulary file is needed to translate. Repeated roots and word lengths remain visible. This experimental spelling provides no authentication.
-
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic --lemma flarn
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic --text "I flarned. She is flarning."
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic
-.\.venv\Scripts\python.exe -m kl3_lab --syllabic --json
-```
-
-### Sound profiles and the cryptography talk
-
-The [Russian talk and reproduction guide](talk/README.md) includes an editable report, slides with speaker notes, two offline demonstrations and [measured results](talk/results.json). The fourth study tests whether public spelling rules and exact stress positions reveal which of four profiles was selected by a key. The sound profiles retain the short syllabic word lengths. They provide no message authentication.
-
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab.defense
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic --lemma flarn
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic heavy --text "I flarned."
-.\.venv\Scripts\python.exe -m kl3_lab --phonetic --json
-```
-
-The [listening page](talk/listen.html) uses local recordings. Generating new WAV files requires the optional voice dependency described in the guide.
-
-## Translate a message
+## Python API
 
 ```python
 from kryptolang import Kryptolang
 
-key = "kryptolang-demo"
+key = "kryptolang-demo"  # Public example
 sender = Kryptolang(key)
-receiver = Kryptolang(key)
+reader = Kryptolang(key)
 
-text = "Rain!  Дождь!\r\n"
+text = "Rain!  A café in the rain.\r\n"
 body = sender.translate(text)
-assert receiver.translate_back(body) == text
-forms = sender.build_lexicon(text)
+assert reader.translate_back(body) == text
+assert sender.translate("flarned") == "ituoriuluitoomuiri"
 
 packet = sender.encrypt(text)
-assert Kryptolang(key).decrypt(packet) == text
-assert receiver.recover_lexicon(packet) == forms
+assert packet.startswith("kl2.")
+assert reader.decrypt(packet) == text
+assert reader.recover_lexicon(packet) == sender.build_lexicon(text)
 ```
 
-## HTTP API
+`build_lexicon(text)` returns one entry per distinct token, including punctuation and explicit whitespace. `recover_lexicon(packet)` reconstructs those entries after checking the packet. Neither participant needs earlier messages.
 
-Start the local server with `python app.py` using the project environment. It listens at `http://127.0.0.1:5000`. Both endpoints accept JSON. Invalid requests return HTTP 400 with an `error` field.
+### How KL2 works
 
-| Request | JSON fields | Response |
+1. [Split the text](language_rules.py) into words, punctuation and whitespace. Adjacent words imply one ordinary space. Other spacing gets its own tokens.
+2. [Encode each token](open_vocabulary.py) using a keyed alphabet of 256 three-letter syllables, one per UTF-8 byte. ASCII capitals use uppercase syllables. In ASCII words, the endings `ed`, `ing`, `ED` and `ING` each take one syllable if at least two letters remain. This is a spelling rule. `go` and `went` keep separate spellings.
+3. Rotate each block of tokens and optionally reverse it according to the key. `translate_back` undoes the ordering and spelling rules.
+4. For a [KL2 packet](kryptolang.py), `encrypt` uses a separate derived key, a fresh random 12-byte nonce and AES-256-GCM. The `kl2.` prefix precedes the unpadded URL-safe Base64 encoding of the nonce, ciphertext and 16-byte tag. The version is authenticated as associated data.
+
+A wrong key or a damaged packet raises `ValueError`. Packets can arrive in any order. The reader keeps no replay history and will accept the same valid packet again. The project uses a fixed scrypt salt so installations can reproduce the same language. Treat this as an experimental implementation and keep real secrets out of the demos.
+
+## Local HTTP API
+
+Run `python app.py` to start the Flask development server at `http://127.0.0.1:5000`. Keep it local. Requests include the passphrase in plain JSON. Send a JSON object with `Content-Type: application/json` and a nonblank string `passphrase`. Validation errors return HTTP 400 with an `error` field.
+
+| POST endpoint | Other fields | Response |
 | --- | --- | --- |
-| `POST /lexicon` | `passphrase`, `text` | `format` and the `lexicon` used in that text |
-| `POST /process` | `operation: "translate"` or `"translate_back"`, `passphrase`, `text` | `result` containing the bare translation or its original text |
-| `POST /process` | `operation: "encrypt"`, `passphrase`, `text` | `result` containing a sealed kl2 packet |
-| `POST /process` | `operation: "decrypt"`, `passphrase`, `text` containing the packet | `result` containing the original text |
+| `/process` | `operation` set to `translate`, `translate_back`, `encrypt` or `decrypt` and a string `text` | `result` with the requested translation, packet or original text |
+| `/lexicon` | `text` and optionally `vocabulary_size` | `format` and `lexicon` for the supplied text |
+| `/lexicon` | `vocabulary_size` alone | `vocabulary_size` and the complete KL1 `lexicon` |
 
-The following commands send a message from a second PowerShell window and read it back.
+Use `translate_back` for a bare translation and `decrypt` for a packet. Supply the entire input in `text`. Omit `vocabulary_size` when decrypting because the packet identifies its own format.
+
+In a second PowerShell window, send a message and read it back.
 
 ```powershell
 $uri = "http://127.0.0.1:5000/process"
-$body = @{ operation = "encrypt"; passphrase = "kryptolang-demo"; text = "I flarn. Yesterday I flarned. Now I am flarning." }
+$body = @{ operation = "encrypt"; passphrase = "kryptolang-demo"; text = "I flarned." }
 $packet = (Invoke-RestMethod -Uri $uri -Method Post -ContentType "application/json" -Body ($body | ConvertTo-Json)).result
 $body = @{ operation = "decrypt"; passphrase = "kryptolang-demo"; text = $packet }
 (Invoke-RestMethod -Uri $uri -Method Post -ContentType "application/json" -Body ($body | ConvertTo-Json)).result
 ```
 
-## Reading earlier formats
+## KL3 verb forms and sound
 
-The version prefix selects the reader when decrypting a packet. To produce kl1 translations or read bare kl1 text, explicitly pass a vocabulary size to the Python constructor, HTTP request or demo. For example, run `python demo.py --size 100`. A request to `POST /lexicon` with a passphrase and an explicit size returns the complete kl1 profile. A kl1 packet exposes its translated body and authenticates it with HMAC-SHA-256.
+The [first study](kl3_lab/REPORT.md) compares KL2 with two encodings of [100 English verbs](data/kl3_verbs_v1.tsv). The [second](kl3_lab/PRODUCTIVE.md) separates generating a form from guessing its lemma. The [third](kl3_lab/SYLLABIC.md) measures word length and spelling similarity. The [fourth](talk/Report.md) asks how much a written word and its stress reveal about a sound profile.
 
-| kl1 vocabulary size | Included English entries |
-| --- | --- |
-| 100 | English glosses of Swadesh's 100-concept list from 1955. |
-| 215 | English glosses of the separate 1950 concept list published in *Salish Internal Relationships*. |
-| 1,000 or 10,000 | Entries from both historical lists, expanded with frequent forms from an English-language book corpus. |
+```sh
+python -m kl3_lab --text "I went home. She goes home."
+python -m kl3_lab --lemma flarn
+python -m kl3_lab --productive --text "She flarned."
+python -m kl3_lab --syllabic --lemma flarn
+python -m kl3_lab --phonetic heavy --lemma walk
+python -m kl3_lab.defense
+```
 
-Swadesh's 1950 article gives the figure 225 for the initial list, enumerates 215 concepts and uses 165 in the Salish comparison. Kryptolang uses the 215 enumerated concepts for the historical profile. The 100- and 215-entry profiles follow different lists. [1950 article](https://doi.org/10.1086/464084) · [Concepticon's 215-item list](https://concepticon.clld.org/contributions/Swadesh-1950-215) · [Vocabulary sources and attribution](data/README.md)
+Use `python -m kl3_lab` alone for the first study. Add `--productive`, `--syllabic` or `--phonetic` for the others. Each study accepts `--json`. KL3 models packet sizes using KL2 overhead. It has no packet API.
 
-## Tests and earlier prototype
+## KL4 English grammar
 
-Run `python -m unittest discover -s tests -v` with the project environment. The original 14-word prototype and its eight validation examples are available separately with `python legacy_kryptolang.py`. Its grammar can change the English tense during decoding. Its output uses a distinct legacy format.
+[KL4](kl4_lab/README.md) can mark tense and number with two endings, one combined ending or separate words. Compare the same sentence under each model, inspect a word family or reproduce the [published measurements](kl4_lab/results.json).
+
+```sh
+python -m kl4_lab --compare --text "She walked. They walked. They walk."
+python -m kl4_lab --lemma teach
+python -m kl4_lab --study
+```
+
+KL3 and KL4 run separately from the HTTP server. Both labs include optional [speech synthesis](talk/README.md#generate-audio). The bundled recordings work without extra packages.
+
+## Earlier formats
+
+To write KL1 or read a bare KL1 translation, set `vocabulary_size` in the Python constructor or JSON request, or run `python demo.py --size 100`. A KL1 packet exposes the translated body and authenticates it with HMAC-SHA-256. The default reader can decrypt both KL1 and KL2 packets.
+
+| KL1 size | Inventory |
+| ---: | --- |
+| 100 | Swadesh’s 1955 core list |
+| 215 | The separate 1950 list in its historical order |
+| 1,000 or 10,000 | Both lists expanded with frequent forms from English-language books |
+
+See [data sources and licensing](data/README.md) for the differences between the historical lists. The original 14-word prototype has a separate format. Run `python legacy_kryptolang.py` for its eight examples. Its grammar can change the tense during decoding.
+
+## Tests
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The [tests](tests/) cover the codecs, HTTP API, experimental measurements and offline exercises. The repository includes an [Apache 2.0 license](LICENSE). The [data guide](data/README.md) records third-party attribution and the steps to rebuild the English inventories.

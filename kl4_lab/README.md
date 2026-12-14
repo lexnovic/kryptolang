@@ -1,27 +1,26 @@
-# KL4 · Грамматика из ключа
+# KL4 · How a passphrase shapes grammar
 
-[Сравнить три модели и послушать их](index.html) · [Пройти 18 заданий](learn.html) · [Результаты измерений](results.json)
+[Compare the models and listen](index.html) · [Try 18 questions](learn.html) · [Inspect the results](results.json)
 
-Сохрани файлы этой папки вместе. Обе страницы открываются локально в браузере без интернета. Первая показывает 14 подготовленных примеров. Для произвольного английского текста есть Python и командная строка.
+In `She walked` and `They walked` the English verb looks the same. In one KL4 grammar, `cubumimida` becomes `cubumimoda`. The vowel change tells you that the subject went from singular to plural. Could someone who knows neither the key nor the English text spot the same pattern?
 
-**Основной вопрос опыта** — если человек может вывести новую форму по аналогии, что подсказывает та же закономерность стороннему наблюдателю? В KL4 можно менять грамматику, сохраняя лемму, фонетику и английский текст. Участник тренажёра видит несколько пар переводов. В отдельном опыте наблюдатель видит только искусственные формы.
+KL4 holds the English input, roots and sound profile constant while you change how the grammar expresses tense and number. The exercises give a learner translated examples. A separate [measurement](#what-can-an-observer-infer) gives an observer only the artificial forms.
 
-KL4 v1 — открытый экспериментальный формат. Совпадения, длины, частицы, регистр, числа и пунктуация видны. Проверка правильности записи не обеспечивает аутентификацию. Для конфиденциальной переписки этот режим непригоден. Форматы KL2, KL3 и сервер проекта не менялись.
+**KL4 v1 is an open experimental format.** Repeated forms, lengths, particles, capitalization, numbers and punctuation remain visible. A decoder can check whether a spelling is valid without authenticating its sender. Keep private messages out of KL4. The [KL2 packet format](../README.md#how-kl2-works) and HTTP server are separate.
 
-## Быстрый запуск
+## Run the examples
 
-Из корня проекта в PowerShell. Если окружение уже готово, начни с третьей строки.
+Extract the full project and open `kl4_lab/index.html` or `kl4_lab/learn.html` in a browser. Keep the JavaScript and WAV files in the same folder. The comparison contains 14 prepared examples. To translate your own text, follow the [Python setup](../README.md#quick-start) and run these commands from the repository root.
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m kl4_lab --compare --text "She walked. They walked. They walk."
-.\.venv\Scripts\python.exe -m kl4_lab --text "She helps him because he reads novels. Does he not help her?"
-.\.venv\Scripts\python.exe -m kl4_lab --lemma teach
-.\.venv\Scripts\python.exe -m kl4_lab --model analytic --text "Why didn't she help him?" --json
+```sh
+python -m kl4_lab --compare --text "She walked. They walked. They walk."
+python -m kl4_lab --text "She helps him because he reads novels. Does he not help her?"
+python -m kl4_lab --lemma teach
+python -m kl4_lab --model analytic --text "Why didn't she help him?" --json
+python -m kl4_lab --read "i Wakori cubumimida."
 ```
 
-По умолчанию используется открытая фраза `kryptolang-demo`. Флаг `--ask-key` запрашивает другую учебную фразу без вывода на экран. Для сравнения можно явно указать `--model agglutinative`, `--model fusional` или `--model analytic`. В режиме `auto` выбор делает ключ. Отправителю и получателю нужны одинаковые фраза, версия и режим.
+The last command recovers the sentence “She walked.” The public passphrase is `kryptolang-demo`. Use `--ask-key` for a hidden prompt. With `--model auto`, the default, the key selects the model. You can also specify `agglutinative`, `fusional` or `analytic`. Both participants need the same version, passphrase and model.
 
 ```python
 from kl4_lab import KL4
@@ -39,45 +38,45 @@ assert reader.decode_verb(word).lemma == "walk"
 print(word, sender.pronounce(word)[0].ipa)
 ```
 
-Получателю достаточно перевода. Например, команда `python -m kl4_lab --read "i Wakori cubumimida."` в активном окружении восстанавливает `She walked.`. Кавычки в этой команде принадлежат оболочке. Метод `translate_back` сохраняет точные пробелы, управляющие символы и переносы строк.
+The reader needs only the complete written translation. `translate_back` restores spaces, line breaks and control characters exactly.
 
-## Что создаёт ключ
+## What the key selects
 
-[Grammar.generate](grammar.py) выбирает модель, один из шести основных порядков S, V, O, отдельные порядки для вопроса и зависимой части, место вопросительного слова, отрицания и вспомогательных глаголов. Ключ задаёт очерёдность показателей числа и времени и место свободных частиц. В части языков глагол дополнительно согласуется с отрицанием.
+[Grammar.generate](grammar.py) picks a model and one of six orders for the subject (S), verb (V) and object (O). Questions and dependent clauses get their own orders. The key also places question words, negation, auxiliaries and free particles, sets the order of tense and number markers and decides whether verbs agree with negation.
 
-Общие для всех языков признаки — три времени и два числа. Новые языки получаются сочетанием правил из заданного конструктора. Английский анализатор, сами значения признаков и список доступных словообразовательных правил остаются общими. Для воспроизводимости код использует существующую функцию выработки ключа KL3 и отдельные метки HMAC-SHA-256 для KL4 v1. Ключевой выбор режима не считается дополнительной криптографической защитой.
+Every grammar has three tenses and two numbers. They share the English analyzer, feature meanings and word formation rules. The implementation uses the KL3 key derivation function with separate HMAC-SHA-256 labels for KL4 v1. The model choice adds no authentication.
 
-### Три формы одного содержания
+### Three ways to express tense and number
 
-В таблице приведён **только глагол**, без подлежащего и частицы восстановления. Все примеры вычислены с `kryptolang-demo` и принудительным выбором модели. В записях по ссылкам звучат целые предложения в том же порядке.
+The table shows only the **verb expression**. The subjects and recovery cues are omitted. Each heading links to a recording of all three full sentences in order, generated by forcing that model with the public demo key.
 
-| Английский контекст | [Агглютинативная](agglutinative.wav) | [Флективная](fusional.wav) | [Аналитическая](analytic.wav) |
-|---|---|---|---|
+| English context | [Agglutinative](agglutinative.wav) | [Fusional](fusional.wav) | [Analytic](analytic.wav) |
+| --- | --- | --- | --- |
 | She walked. | cubumimida | cubumimilu | do da cubumimi |
 | They walked. | cubumimoda | cubumimize | po da cubumimi |
 | They walk. | cubumimobe | cubumimipu | po be cubumimi |
 
-- В первом столбце после основы `cubumim` меняется гласная `i/o` для числа и слог `da/be` для времени.
-- Во втором после `cubumimi` стоит один слог для всей пары значений. Нельзя вывести его из двух независимых частей по правилам этого режима.
-- В третьем `do/po` и `da/be` становятся самостоятельными словами. При другом ключе они могут идти после глагола.
+- In the **agglutinative** model, `cubumim` takes a vowel (`i` or `o`) for number and a syllable (`da` or `be`) for tense.
+- In the **fusional** model, a single syllable after `cubumimi` encodes the whole pair. Knowing three endings gives no rule for constructing a fourth.
+- In the **analytic** model, the number markers `do` and `po` and the tense markers `da` and `be` stand alone. Another key may put them after the verb.
 
-Это три упрощённые модели выражения признаков. В лингвистике связь показателя со словом и число грамматических значений, выраженных одним показателем, рассматриваются отдельно. Подробнее в WALS, [глава 20](https://wals.info/chapter/20) и [глава 21](https://wals.info/chapter/21).
+These are simplified models. Linguists distinguish how a marker attaches to a word from how many features it expresses. See the *World Atlas of Language Structures* chapters on [fusion](https://wals.info/chapter/20) and [exponence](https://wals.info/chapter/21).
 
-### Синтаксис и точность восстановления
+### Word order and exact recovery
 
-[Разбор](english.py) различает контексты `They read every day` и `They read yesterday`, учитывает подлежащее, вспомогательные глаголы и некоторые временные подсказки. В `I saw a saw` глагольное `saw` разбирается как прошедшее время `see`, а название инструмента сохраняет основу `saw`.
+The [English analyzer](english.py) uses the subject, auxiliaries and some time expressions to distinguish `They read every day` from `They read yesterday`. In `I saw a saw` it reads the first `saw` as the past of `see` and keeps the noun's lemma `saw`.
 
-В примере `She helps him because he reads novels.` обе части имеют английскую структуру SVO. С демонстрационным ключом первая преобразуется в OSV, зависимая — в SOV. Дополнительные метки A, N и W обозначают вспомогательные глаголы, отдельное отрицание и вопросительные слова. Слова внутри одной группы сохраняют порядок. Для координации и подчинения используются явные союзы, включая `and`, `but`, `because`, `if` и `while`.
+In `She helps him because he reads novels.` both clauses start in SVO order. The demo key maps the main clause to OSV and the dependent clause to SOV. Traces also use `A` for an auxiliary, `N` for separate negation and `W` for a question word. Words within a role group keep their order. Explicit conjunctions include `and`, `but`, `because`, `if` and `while`.
 
-[Кодек](codec.py) добавляет перед распознанной частью предложения произносимую частицу с начальной гласной. Она сообщает последовательность исходных ролей, признаки вопроса и подчинения, а также номер поправки к ожидаемой английской форме. Частые схемы получают короткие коды. Получатель восстанавливает перестановку по ролям и той же грамматике. Исходная строка и словарь сообщения вместе с переводом не пересылаются.
+The [codec](codec.py) inserts a short, pronounceable **recovery cue** before each recognized clause. It starts with a vowel and records the original roles, question and dependency flags, and a correction to the expected English verb form. Common patterns have short codes. The reader uses the cue and shared grammar to reverse the reordering. The translation carries neither a copy of the input nor a message dictionary.
 
-При отказе анализатора и для групп длиннее 64 слов действует обратимая пословная запись. Смешанный регистр и сложные сочетания апострофов могут идти через буквальный код. Неанглийские символы за границей шаблона латинских слов остаются в тексте как есть. Английский язык — единственная цель грамматического анализа. Типографское и обычное написание апострофа различаются на письме.
+If parsing fails or a group exceeds 64 words, KL4 spells words individually. Mixed case and complex apostrophe patterns may use literal codes. Characters outside the Latin word pattern pass through unchanged. Grammar analysis targets English only. Straight and curly apostrophes remain distinct in writing.
 
-Одиночная заглавная буква даёт слово с заглавной первой буквой. С ключом `kryptolang-demo` получаем `I → Qozuqi` и `i → qozuqi`. Аббревиатуры вроде `NASA` сохраняют все заглавные. Обновлённый декодер также читает прежнюю запись `I → QOZUQI`. Для новых сообщений обнови программу у обоих участников.
+The demo key gives `I → Qozuqi` and `i → qozuqi`. Acronyms such as `NASA` stay uppercase. The reader also accepts the earlier all-caps spelling `QOZUQI` for `I`. Use the same current implementation on both sides when writing new messages.
 
-### Словообразование и произношение
+### Word families and pronunciation
 
-[Словообразование](derivation.py) поддерживает 13 вариантов, включая исходную форму. Помимо английских глагольных форм есть правила `agent`, `agents`, `plural`, `ful`, `less`, `ness`, `ly`, `able`. Для незнакомых слов разрешено явно указать желаемый разбор.
+[Word formation](derivation.py) supports 13 roles. Alongside `base`, `past`, `third`, `ing` and `participle`, try `agent`, `agents`, `plural`, `ful`, `less`, `ness`, `ly` and `able`. For an unfamiliar or ambiguous word, you can supply the intended analysis.
 
 ```python
 from kl4_lab import KL4, analyse_word, derive
@@ -89,84 +88,91 @@ assert k.decode_word(k.encode_word("flarn", "agent")) == ("flarn", "agent")
 print(k.family("teach"))
 ```
 
-Получаются `teach → tybudili`, `teacher → tybudilice`, `teaching → tybudilu`, `taught → tybudila`. Это изолированные формы. В предложении конечная форма глагола получает контекстное согласование. Произвольное применение правила может дать вымышленное английское слово. Для заведомо неоднозначной записи выбирай явно `encode_word` или `encode_verb`. В полном сообщении выбор декодера задаёт роль слова.
+In isolation, `teach → tybudili`, `teacher → tybudilice`, `teaching → tybudilu` and `taught → tybudila`. In a clause, a finite verb also marks agreement. Applying every rule to a lemma can invent English words such as `teachful`. Use `encode_word` for an isolated form and `encode_verb` for a verb with tense and number. In full messages the role determines how the reader decodes a word.
 
-Внутри корня работают четыре фонетических профиля KL3. Для вывода ударения и транскрипции служит `pronounce`, для чтения полного перевода — `speech`. Синтетическая речь иллюстрирует звучание. В ней теряются регистр и апостроф, поэтому `well` и `we’ll` могут звучать одинаково. Буквальные коды не озвучиваются. Обратимость гарантируется на уровне допустимой письменной записи. Разборчивость речи для людей здесь не оценивалась.
+Roots use the four [KL3 sound profiles](../talk/README.md#choose-a-sound-profile). `pronounce` returns stress and phonetic transcriptions. `speech` supplies the readings for a full translation and raises `ValueError` if it encounters a literal code. Speech loses capitalization and apostrophe distinctions, so `well` and `we’ll` can sound alike. Exact recovery applies to valid written forms. The study did not assess whether people can understand the audio.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install espeakng-loader==0.2.4
-.\.venv\Scripts\python.exe -m kl4_lab --text "She walked." --wav walked.wav
+To generate a new recording, install the optional voice package. `--wav` refuses to overwrite a file.
+
+```sh
+python -m pip install espeakng-loader==0.2.4
+python -m kl4_lab --text "She walked." --wav walked.wav
 ```
 
-Озвучка необязательна. Команда с `--wav` откажется заменять существующий файл.
+## What the measurements show
 
-## Что показали измерения
+### English analysis and text recovery
 
-### Английский и обратимость
+A match requires agreement on **five fields** together. These are the lemma, English verb form, clause tense, subject number and question flag. The parser sees whether the input ends in a question mark. This metric does not score every syntactic role.
 
-Проверяли совместное совпадение пяти полей — леммы, исходной формы глагола, времени, числа и признака вопроса. Вопросительный знак подаётся анализатору. Точность расстановки всех синтаксических ролей метрика не измеряет.
+| Hand-labeled sample | Parsed | All five fields correct |
+| --- | ---: | ---: |
+| [Development](../data/kl4_clauses_v1.tsv) | 56 / 56 | 55 / 56 |
+| [New sentences](../data/kl4_unseen_clauses_v1.tsv) | 23 / 24 | 20 / 24 |
 
-- [56 предложений разработки](../data/kl4_clauses_v1.tsv). Первая версия совпала с разметкой 48 раз. После уточнения правил совпало 55 из 56. Осталась неоднозначность `The carpenters saw wood into planks.` Программа выбрала прошедшее время `see` вместо «пилить».
-- [24 новых предложения](../data/kl4_unseen_clauses_v1.tsv) были размечены до отдельной проверки. Получено 23 разбора и **20 полных совпадений из 24**. Для `Someone stole my wallet.` сработал пословный режим. В трёх случаях ошибочно определены подлежащее или лемма. Все расхождения сохранены в разделе `english` [результатов](results.json).
-- В каждом из трёх режимов точно восстановлены все 80 исходных предложений и [рассказ целиком](../kl2-1000-words/original.txt). Общая для трёх моделей лексическая запись дополнительно проверена на 10 000 словах. Отдельный тест запускает получателя в чистом процессе с другим начальным значением хеширования Python.
+The first development run matched 48 of 56 sentences. Refining the rules brought that to 55. In “The carpenters saw wood into planks,” the parser still chose the past of `see`.
 
-Оба набора небольшие и составлены вручную. Эти числа не дают оценки качества на всём английском языке. Восстановление строки проверяется отдельно, поскольку ошибочно выбранная лемма может воспроизводить точное написание.
+The second set was labeled before evaluation. The parser fell back to word-by-word spelling for `Someone stole my wallet.` and misidentified the verb or lemma in three more sentences. See `english` in [results.json](results.json) for each discrepancy.
 
-### Сколько букв нужно
+All three models recovered **all 80 sentences and the entire [story](../kl2-1000-words/original.txt)**. A separate check covered the shared lexical encoding of 10,000 words. A [round-trip test](../tests/test_kl4_roundtrip.py) runs a fresh reader with a different Python hash seed. A mistaken lemma can still reproduce the right spelling. These small, hand-built sets do not establish accuracy on English in general.
 
-В рассказе 1 000 английских слов и 4 364 буквы. Знаменатель одинаков во всех столбцах, даже когда глагол порождает несколько отдельных слов. Считались только латинские буквы. Три записи сформированы при одном ключе.
+### How long are the translations?
 
-| Показатель | Агглютинативная | Флективная | Аналитическая |
-|---|---|---|---|
-| Букв на исходное слово с частицами восстановления | 8,089 | 8,089 | 8,211 |
-| Без частиц восстановления, только для оценки стоимости | 7,806 | 7,806 | 7,928 |
-| Всего символов с пробелами и пунктуацией | 9 266 | 9 266 | 9 510 |
-| Букв на глагольную форму в отдельном опыте | 10,29 | 10,29 | 12,29 |
+The story has 1,000 English words and 4,364 letters. Each average uses the same source word count, even when one English verb becomes several KL4 words. Letter counts include only `A–Z` and `a–z`. All models use the same demo key.
 
-В рассказе распознана 61 часть предложения. Служебные частицы заняли 283 буквы. Удалять их из передаваемого текста нельзя. Для последней строки явно сгенерированы сочетания двух времён и двух чисел у 70 [контрольных основ](../data/kl3_unseen_v1.tsv). В каждой модели 280 форм распознаны по ключу, для всех получена формальная транскрипция. У аналитической модели на глагол приходятся три слова. В словаре проекта средняя длина отдельно переведённого слова равна 9,9415 буквы.
+| Measurement | Agglutinative | Fusional | Analytic |
+| --- | ---: | ---: | ---: |
+| Letters per source word, including cues | 8.089 | 8.089 | 8.211 |
+| Letters per source word, excluding cues for comparison | 7.806 | 7.806 | 7.928 |
+| Characters including spaces and punctuation | 9,266 | 9,266 | 9,510 |
+| Letters per explicitly generated verb expression | 10.29 | 10.29 | 12.29 |
 
-### Утечка грамматических признаков
+The analyzer recognized 61 clauses. Their cues used 283 letters and must stay in the transmitted text. The last row uses a separate sample of [70 held-out lemmas](../data/kl3_unseen_v1.tsv), each with two tenses and two numbers. Each model decoded all 280 forms and produced a transcription for each. Analytic verbs take three words. The 10,000 inventory items averaged 9.9415 letters when translated individually.
 
-В [эксперименте](study.py) автоматически выбраны первые 12 учебных ключей на каждую модель из последовательности `kl4-study-v1-000`, `kl4-study-v1-001` и далее. Берём 12 глаголов. Для каждого сравниваем фразу `She walked.` с двумя равновероятными продолжениями. В `They walked.` меняется только число, а в `They walk.` — и число, и время. В расчёте для каждого глагола включены оба исхода. Получается 12 × 12 × 2 = 288 наблюдений на модель. Ключи и леммы повторяются.
+## What can an observer infer?
 
-Первый наблюдатель получает две глагольные формы без подлежащих. Он удаляет пробелы, делит запись после гласных и сравнивает группы по позициям. Если различаются хотя бы две группы, он отвечает «поменялись оба признака». Второй наблюдатель видит только равенство начальных служебных частиц. В контрольном варианте частица кодирует английскую форму прямо, в текущем формате — поправку к ожидаемой форме.
+The [study](study.py) tries public keys `kl4-study-v1-000`, `kl4-study-v1-001` and so on, keeping the first 12 that select each model. For each of 12 verbs, an observer compares two forms. Starting from “She walked,” the two equally likely alternatives are “They walked” (number changes) and “They walk” (both number and tense change). Both outcomes count. That gives 12 × 12 × 2 = 288 observations per model, with keys and lemmas reused.
 
-| Условие | Агглютинативная | Флективная | Аналитическая |
-|---|---|---|---|
-| По изменениям внутри глагола | 288/288 | 144/288 | 288/288 |
-| По совпадению частиц при прямой записи формы | 288/288 | 288/288 | 288/288 |
-| По совпадению частиц KL4 v1 | 144/288 | 144/288 | 144/288 |
+One observer sees only the verbs, removes spaces, splits after vowels and compares groups by position. Two or more changed groups predict that both features changed. A second observer sees only whether the initial cues match. The control cue directly records the English verb form. KL4 v1 stores a correction to the expected form.
 
-В этой паре примеров новая запись убрала сигнал от дублирования английской формы. При успехе 144/288 соответствующее правило каждый раз давало один и тот же ответ. Эмпирическая взаимная информация между **ответом данного правила** и правильной меткой равна нулю. При 288/288 она равна одному биту. Другие признаки, включая точную запись глагола и повторяемость слов в более длинном тексте, могут быть информативны.
+| Evidence | Agglutinative | Fusional | Analytic |
+| --- | ---: | ---: | ---: |
+| Changes within the verb | 288 / 288 | 144 / 288 | 288 / 288 |
+| Cue equality with the English form stored directly | 288 / 288 | 288 / 288 | 288 / 288 |
+| Cue equality with KL4 v1 | 144 / 288 | 144 / 288 | 144 / 288 |
 
-**Можно ли узнать саму модель?** Возьмём сразу четыре перемешанные формы `walk` без подписей. Пробелы выдают аналитический вариант. В остальных вариантах уберём последние две буквы. У флективной модели останется один общий префикс, у агглютинативной — два. Такой наблюдатель угадал **36 из 36** моделей. После удаления пробелов то же правило дало **24 из 36**. Это контроль конкретного правила, другие способы сравнения могут быть сильнее.
+For these pairs the correction removes a redundant signal. At 144/288 the rule gave the same answer every time. Empirical mutual information between **that prediction** and the true label is zero bits. At 288/288 it is one bit. Other features, including exact spellings and repetition in longer texts, may still reveal information.
 
-При сбалансированном выборе знание одного из трёх типов даёт log₂ 3 ≈ 1,585 бита о функции ключа. Это ограничение относится только к названию модели. Опыт не оценивает возможность восстановления пароля или общую утечку из всех сообщений. Если тип выбран вручную, наблюдатель узнаёт настройку.
+### Can the observer identify the model?
 
-## Упражнение и сравнение с наблюдателем
+Show all four unlabeled forms of `walk` in no particular order. Spaces identify the analytic model. Otherwise, remove the last two letters of each form. A single shared prefix predicts fusional and two prefixes predict agglutinative. This identified **36 of 36 models**. Removing spaces before applying the same rule yielded **24 of 36**. Other rules may do better.
 
-В [тренажёре](learn.html) 18 заданий. В каждом действует новый учебный ключ. Участник видит имя модели и пары примеров. Он выбирает один из четырёх вариантов. При равномерном угадывании ожидается 25 % ответов. Тренажёр считает время до первого ответа и позволяет сохранить результаты локально. Персональные данные и сетевой доступ не нужны.
+For three equally likely models, learning the label reveals log₂ 3 ≈ 1.585 bits about a function of the key. This figure covers only the model label. The study does not measure passphrase recovery or total leakage across messages. A manually chosen model reveals a setting.
 
-- **Девять заданий на форму.** Из четырёх комбинаций числа и времени показаны три. Среди вариантов нет уже показанного ответа. Для раздельных показателей проверка совпадений по осям оставляет один вариант. Для произвольной взаимно однозначной таблицы общих окончаний подходят все четыре. Такой вопрос проверяет границу вывода по аналогии.
-- **Девять заданий на предложение.** Для двух подлежащих, глаголов и дополнений есть восемь комбинаций. Четыре служат примерами. Среди оставшихся четырёх нужно найти перевод новой фразы. Сравнение повторов в столбцах после исключения неизменных частиц оставляет по одному варианту.
+## Take the self-test
 
-Эти подсчёты выполняет программа без ответов участников. Они зависят от выбранного класса правил. Реальные способности людей можно оценивать только по прохождениям. При повторе задания остаются прежними. Для наблюдения первого знакомства учитывай только первую попытку. Три ответа на сочетание модели и задания дают очень грубую оценку.
+Each of the [18 questions](learn.html) uses its own fixed demo key. You see the model name, a few example translations and four choices. Click an answer or press **1–4**, then press **Enter** to continue. Random guessing averages 25%. The page times the first answer to each question. It runs offline and lets you save your results without entering personal details.
 
-После прохождения скачай JSON и при желании пересчитай его локально. Команда ниже сопоставляет точность и время человека с результатами двоичного наблюдателя по каждой модели. У задач разное число вариантов и разная доступная информация. Их проценты нельзя интерпретировать как одну шкалу.
+- **Nine verb questions.** Three of four tense–number combinations are shown. Every choice is new. With separate markers, matching patterns leaves one choice. With an arbitrary one-to-one table of combined endings, all four choices fit the examples. The missing ending cannot be deduced from those examples alone.
+- **Nine sentence questions.** Two subjects, two verbs and two objects give eight possible sentences. Four are examples. Find the English equivalent of a new KL4 sentence among the other four. Ignoring constant particles and comparing repetition patterns across columns leaves one compatible choice.
 
-```powershell
-.\.venv\Scripts\python.exe -m kl4_lab --score "$HOME\Downloads\kl4-results.json"
+The compatibility counts come from the program and depend on the assumed rules. They contain no participant scores. A repeat uses the same questions, so use only a first attempt to study first exposure. Each model and task combination has just three questions.
+
+Download `kl4-results.json` before reloading or restarting. From the repository root, give the scorer the path to your export.
+
+```sh
+python -m kl4_lab --score "kl4-results.json"
 ```
 
-## Повторить опыты
+The scorer recalculates accuracy and median response times and includes the binary observer results by model. The observer sees different evidence and has a 50% chance baseline. The percentages answer different questions.
 
-```powershell
-.\.venv\Scripts\python.exe -m kl4_lab --study
-.\.venv\Scripts\python.exe -m kl4_lab --study --json
-.\.venv\Scripts\python.exe -m kl4_lab.evaluation
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_kl4*.py"
+## Reproduce the study
+
+```sh
+python -m kl4_lab --study
+python -m kl4_lab --study --json
+python -m kl4_lab.evaluation
+python -m unittest discover -s tests -p "test_kl4*.py"
 ```
 
-[Код измерений](study.py) · [Результаты JSON](results.json) · [Генератор упражнений](lessons.py) · [Генератор примеров](examples.py)
-
-При активном окружении `python -m kl4_lab.examples` обновит `examples.js`, флаг `--audio` заменит и три WAV. Команда `python -m kl4_lab.lessons` обновит `exercises.js`. Примеры и правильные ответы открыты для проверки, тренажёр не предназначен для экзамена.
+Compare the JSON with [results.json](results.json). To rebuild the offline pages' data, run `python -m kl4_lab.examples` for [examples.js](examples.js) or `python -m kl4_lab.lessons` for [exercises.js](exercises.js). Adding `--audio` to the examples command also replaces the three recordings. The [example generator](examples.py) and [questions and answer key](lessons.py) are public so you can inspect how each task works.

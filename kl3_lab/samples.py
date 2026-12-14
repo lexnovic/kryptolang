@@ -11,10 +11,10 @@ from .voice import render_wav
 
 
 _LABELS = {
-    "initial": ("Начальный", "На первом слоге"),
-    "penult": ("Предпоследний", "На предпоследнем слоге"),
-    "final": ("Конечный", "На последнем слоге"),
-    "heavy": ("Подвижный", "На последнем закрытом слоге, иначе на первом"),
+    "initial": ("Initial", "First syllable"),
+    "penult": ("Penult", "Second-to-last syllable"),
+    "final": ("Final", "Last syllable"),
+    "heavy": ("Heavy", "Last closed syllable, or the first if all are open"),
 }
 _LEMMAS = ("flarn", "go", "sing", "play", "walk", "make", "write", "hike")
 
@@ -27,7 +27,7 @@ def build(directory):
     for key, p in PROFILES.items():
         name, stress = _LABELS[key]
         profiles.append(dict(id=key, name=name, stress=stress,
-                             description=f"y звучит как /{p.y}/, r как /{p.r}/. Буквы {p.omitted} нет."))
+                             description=f"Read y as /{p.y}/ and r as /{p.r}/. This profile omits {p.omitted}."))
     items = []
     for lemma in _LEMMAS:
         for role, english in paradigm(lemma).forms():
@@ -41,7 +41,7 @@ def build(directory):
                                       stress=reading.stress, audio="audio/" + path.name)
             items.append(dict(lemma=lemma, role=role, english=english, variants=variants))
     data = json.dumps(dict(profiles=profiles, items=items), ensure_ascii=False, indent=2)
-    (directory / "examples.js").write_text("window.KL3 = " + data + ";\n", encoding="utf-8")
+    (directory / "examples.js").write_text("window.KL3 = " + data + ";\n", encoding="utf-8", newline="\n")
     demo = [items[0]["variants"][name]["ipa"] for name in codecs]
     (directory / "flarn.wav").write_bytes(render_wav(demo))
 

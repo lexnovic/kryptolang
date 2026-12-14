@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Грамматика по примерам · KL4</title>
+  <title>Learn by example · KL4</title>
   <style>
     :root {
       --navy:#102739; --green:#bdfaab; --muted:#415d6d; --line:#c8d5d9; --teal:#086956;
@@ -137,31 +137,31 @@
 </head>
 <body>
   <header>
-    <strong>KL4 &nbsp; / &nbsp; Криптоланг</strong>
-    <span id="position">Языковой эксперимент</span>
+    <strong>KL4 &nbsp; / &nbsp; Kryptolang</strong>
+    <span id="position">Language experiment</span>
   </header>
-  <progress id="progress" value="0" aria-label="Выполнено заданий" hidden></progress>
+  <progress id="progress" value="0" aria-label="Questions answered" hidden></progress>
   <main>
-    <p id="missing">Не удалось загрузить задания. Проверьте, что файл exercises.js лежит рядом с learn.html и в браузере включён JavaScript.</p>
+    <p id="missing">Could not load the questions. Keep exercises.js next to learn.html and enable JavaScript in your browser.</p>
     <section id="intro" hidden>
       <div class="hero panel">
         <div>
-          <h1>Можно ли понять KL4 по примерам?</h1>
-          <p>В каждом задании новый ключ задаёт отдельный вымышленный язык. Ориентируйтесь только на примеры текущего задания.</p>
-          <button id="start">Начать <span aria-hidden="true">→</span></button>
+          <h1>Can you learn KL4 by example?</h1>
+          <p>Each question uses a new key and a different set of rules. Use only the examples in the current question.</p>
+          <button id="start">Start <span aria-hidden="true">→</span></button>
         </div>
         <div class="tasks">
           <article>
-            <h2>Форма глагола <code>EN → KL4</code></h2>
-            <p>Выберите форму глагола с нужным временем и числом. Местоимение отдельно не записывается.</p>
+            <h2>Verb form <code>EN → KL4</code></h2>
+            <p>Choose the verb with the right tense and number. KL4 omits the pronoun in this task.</p>
           </article>
           <article>
-            <h2>Предложение <code>KL4 → EN</code></h2>
-            <p>Переведите всё предложение с KL4 на английский. В начале стоит служебная частица.</p>
+            <h2>Sentence <code>KL4 → EN</code></h2>
+            <p>Translate the full sentence into English. The first particle is a recovery cue.</p>
           </article>
         </div>
       </div>
-      <p class="note"><strong id="count"></strong> Время считаем от показа задания до первого ответа. При случайном выборе из четырёх вариантов ожидается 25% верных ответов.</p>
+      <p class="note"><strong id="count"></strong> The timer stops at your first answer to each question. A random guess has a 25% chance of being right.</p>
     </section>
     <section id="trial" hidden>
       <p class="label" id="context"></p>
@@ -169,8 +169,8 @@
       <p id="hint"></p>
       <div class="grid">
         <div>
-          <table id="examples" aria-label="Примеры перевода">
-            <thead><tr><th scope="col">Английский</th><th scope="col">KL4</th></tr></thead>
+          <table id="examples" aria-label="Example translations">
+            <thead><tr><th scope="col">English</th><th scope="col">KL4</th></tr></thead>
             <tbody id="pairs"></tbody>
           </table>
         </div>
@@ -188,30 +188,30 @@
       </div>
     </section>
     <section id="results" hidden>
-      <h1 tabindex="-1" id="outcome">Результаты попытки</h1>
+      <h1 tabindex="-1" id="outcome">Your results</h1>
       <div class="panel row score">
-        <div><b id="score"></b><p>Верных ответов</p></div>
-        <div><b id="accuracy"></b><p>Точность</p></div>
-        <div><b id="time"></b><p>Общее время</p></div>
+        <div><b id="score"></b><p>Correct answers</p></div>
+        <div><b id="accuracy"></b><p>Accuracy</p></div>
+        <div><b id="time"></b><p>Total time</p></div>
       </div>
       <div id="breakdown" class="grid"></div>
-      <p class="note">При случайном выборе из четырёх вариантов ожидается 25% верных ответов. По одной попытке нельзя судить, насколько легко выучить каждый язык. При повторе вы увидите те же задания.</p>
+      <p class="note">Random guessing averages 25%. A single attempt tells us little about how easy each grammar is to learn. A repeat uses the same questions.</p>
       <div class="row" id="export">
-        <button id="save" class="primary">Скачать анонимные результаты (JSON)</button>
-        <button id="again">Пройти ещё раз</button>
+        <button id="save" class="primary">Download anonymous results (JSON)</button>
+        <button id="again">Try again</button>
       </div>
     </section>
   </main>
   <footer>
-    <strong>Работает без сети</strong>
-    <span>Скачать ответы можно в конце теста. При перезагрузке или повторе они сбросятся.</span>
+    <strong>Works offline</strong>
+    <span>Download your answers at the end. Reloading or restarting clears them.</span>
   </footer>
   <script src="exercises.js"></script>
   <script>
   "use strict";
   const byId = id => document.getElementById(id);
-  const models = {agglutinative:"Агглютинативная", fusional:"Фузионная", analytic:"Аналитическая"};
-  const tasks = {form:"Форма глагола", sentence:"Предложение"};
+  const models = {agglutinative:"Agglutinative", fusional:"Fusional", analytic:"Analytic"};
+  const tasks = {form:"Verb form", sentence:"Sentence"};
   const lessons = window.KL4_LESSONS;
   const rounds = lessons?.rounds;
   const valid = r => r && r.id && models[r.model] && tasks[r.task] && r.prompt &&
@@ -219,7 +219,7 @@
     Array.isArray(r.choices) && r.choices.length === 4 && Number.isInteger(r.answer) && r.answer >= 0 && r.answer < 4;
   const responses = [];
   let started;
-  const percent = new Intl.NumberFormat("ru", {style:"percent", maximumFractionDigits:1});
+  const percent = new Intl.NumberFormat("en", {style:"percent", maximumFractionDigits:1});
 
   function start() {
     responses.length = 0;
@@ -232,14 +232,14 @@
     const index = responses.length;
     const r = rounds[index];
     const form = r.task === "form";
-    byId("position").textContent = `Задание ${index + 1} из ${rounds.length}`;
+    byId("position").textContent = `Question ${index + 1} of ${rounds.length}`;
     byId("progress").value = index;
-    byId("context").textContent = `${models[r.model]} модель · ${tasks[r.task]}`;
-    byId("question").textContent = form ? "Какая форма глагола подходит?" : "Как перевести предложение?";
+    byId("context").textContent = `${models[r.model]} model · ${tasks[r.task]}`;
+    byId("question").textContent = form ? "Which verb form fits?" : "What does the sentence mean?";
     byId("hint").textContent = form
-      ? "На KL4 дан только глагол с указанием времени и числа, без отдельного местоимения."
-      : "В начале предложения на KL4 стоит служебная частица. Выберите полный перевод на английский.";
-    byId("direction").textContent = form ? "Английский → KL4" : "KL4 → английский";
+      ? "The KL4 verb marks tense and number. The pronoun is omitted."
+      : "The first particle is a recovery cue. Choose the full English translation.";
+    byId("direction").textContent = form ? "English → KL4" : "KL4 → English";
     byId("prompt").textContent = r.prompt;
     if (form) byId("prompt").lang = "en";
     else byId("prompt").removeAttribute("lang");
@@ -282,13 +282,13 @@
     if (!correct) buttons[choice].className = "wrong";
     byId("progress").value = responses.length;
     const feedback = byId("feedback");
-    feedback.textContent = (correct ? "Верно! " : "Правильный ответ — ") + choices[key];
+    feedback.textContent = (correct ? "Correct! " : "The correct answer is ") + choices[key];
     if (model === "fusional" && task === "form") {
       const note = document.createElement("span");
-      note.textContent = "В этом языке каждое сочетание времени и числа получает произвольное окончание. По трём примерам вывести четвёртое окончание нельзя.";
+      note.textContent = "Each tense and number combination takes an arbitrary ending in this model. Three examples leave all four choices possible for the missing ending.";
       feedback.append(note);
     }
-    byId("next").textContent = responses.length === rounds.length ? "Показать итоги" : "Дальше →";
+    byId("next").textContent = responses.length === rounds.length ? "Show results" : "Next →";
     byId("next").hidden = false;
     byId("action").scrollIntoView({block:"nearest"});
   }
@@ -303,7 +303,7 @@
     const table = document.createElement("table");
     table.setAttribute("aria-label", title);
     const head = table.createTHead().insertRow();
-    for (const text of [field === "model" ? "Модель" : "Задание", "Верно", "Точность"]) {
+    for (const text of [field === "model" ? "Model" : "Task", "Correct", "Accuracy"]) {
       const th = document.createElement("th");
       th.scope = "col";
       th.textContent = text;
@@ -326,15 +326,15 @@
   function showResults() {
     byId("trial").hidden = true;
     byId("results").hidden = false;
-    byId("position").textContent = "Все задания пройдены";
+    byId("position").textContent = "All questions complete";
     const right = wins(responses);
-    byId("score").textContent = right + " из " + responses.length;
+    byId("score").textContent = right + " of " + responses.length;
     byId("accuracy").textContent = percent.format(right / responses.length);
     const seconds = Math.round(duration() / 1000);
-    byId("time").textContent = Math.floor(seconds / 60) + " мин " + seconds % 60 + " с";
+    byId("time").textContent = Math.floor(seconds / 60) + " min " + seconds % 60 + " s";
     byId("breakdown").replaceChildren();
-    addTable("По моделям грамматики", "model", models);
-    addTable("По типам заданий", "task", tasks);
+    addTable("By grammar model", "model", models);
+    addTable("By task", "task", tasks);
     byId("outcome").focus();
     window.scrollTo(0, 0);
   }
@@ -352,7 +352,7 @@
   if (lessons?.version === 1 && Array.isArray(rounds) && rounds.length && rounds.every(valid)) {
     byId("missing").hidden = true;
     byId("intro").hidden = false;
-    byId("count").textContent = "Всего заданий — " + rounds.length + ".";
+    byId("count").textContent = rounds.length + " questions.";
     byId("progress").max = rounds.length;
     byId("start").onclick = byId("again").onclick = start;
     byId("next").onclick = () => {

@@ -1,34 +1,32 @@
-# KL3 · Новые глаголы без обмена словарями
+# KL3 study 2 · New verbs without a shared word list
 
-В [третьем опыте](SYLLABIC.md) мы сократили слова и измерили, насколько перевод сохраняет сходство написаний.
+If the sender knows that `flarned` means `flarn` in the past tense, the receiver can recover both pieces on first sight. The two sides need the same rules, original KL3 table, mode and key. Neither has to add `flarn` to a dictionary.
 
-**Опыт 2.** Если отправитель знает, что основа нового глагола — `flarn`, он может сразу передать его прошедшее время. Получатель восстанавливает и основу, и показатель времени, даже если раньше не встречал это слово. Для этого достаточно одинаковых правил, исходной таблицы KL3, режима и ключа.
+An isolated spelling poses a different problem. On 280 previously unseen spellings, the analyzer identified **251 lemma–role pairs** correctly. Both encodings recovered **all 280 original spellings**. The word `axes` shows how both results can be true.
 
-Если отправителю дали только готовое слово, сначала придётся угадать основу. На 280 контрольных написаниях программа правильно определила **251 пару «основа и форма»**. Обе версии точно восстановили **280 из 280 написаний**. Эти две проверки отвечают на разные вопросы.
+## Try a new verb
 
-## Попробовать
+Run these commands from the repository root after [setup](../README.md#quick-start). The examples use the public passphrase `kryptolang-demo`.
 
-Из корня проекта в PowerShell
-
-```powershell
-.\.venv\Scripts\python.exe -m kl3_lab --lemma flarn
-.\.venv\Scripts\python.exe -m kl3_lab --lemma axe
-.\.venv\Scripts\python.exe -m kl3_lab --productive --text "I flarned. She is flarning."
-.\.venv\Scripts\python.exe -m kl3_lab --lemma flarn --siv
-.\.venv\Scripts\python.exe -m kl3_lab --productive
-.\.venv\Scripts\python.exe -m kl3_lab --productive --json
+```sh
+python -m kl3_lab --lemma flarn
+python -m kl3_lab --lemma axe
+python -m kl3_lab --productive --text "I flarned. She is flarning."
+python -m kl3_lab --lemma flarn --siv
+python -m kl3_lab --productive
+python -m kl3_lab --productive --json
 ```
 
-Первые две команды принимают произвольную основу из строчных букв `a–z`. Для каждой формы справа показано, как программа разобрала бы одно английское слово без подсказки. В режиме `--text` программа также переставляет блоки слов. Для демонстрации используется публичный ключ `kryptolang-demo`.
+`--lemma` accepts lowercase letters `a–z`. It generates four spellings and shows how the analyzer would read each one without the lemma. The productive text mode also reorders blocks of tokens.
 
-| Роль | Английское слово | Компактная запись |
-|---|---|---|
-| Начальная | flarn | **setuterimi**nu |
-| Прошедшее время | flarned | **setuterimi**se |
-| Форма на -ing | flarning | **setuterimi**ka |
-| Третье лицо | flarns | **setuterimi**re |
+| Role | English | Compact form |
+| --- | --- | --- |
+| `base` | flarn | **setuterimi**nu |
+| `past` | flarned | **setuterimi**se |
+| `ing` | flarning | **setuterimi**ka |
+| `third` | flarns | **setuterimi**re |
 
-Новый режим сохраняет показатели предыдущего KL3. Все основы, включая знакомые, получают единое обратимое написание. Поэтому сами корни могут отличаться от [первого опыта](REPORT.md). Для чтения старых переводов используйте прежний класс `KL3`.
+The endings carry over from the [first study](REPORT.md). The new encoding applies one rule to all roots, including familiar ones. Read earlier translations with the original `KL3` class.
 
 ```python
 from kl3_lab import ProductiveKL3, analyse, paradigm
@@ -41,13 +39,13 @@ assert reader.decode_form(form) == ("flarn", "past")
 assert reader.translate_back(form) == "flarned"
 assert analyse("flarning") == ("flarn", "ing")
 
-text = "We flarned.  Я пел!\r\n"
+text = "We flarned.  What a day!\r\n"
 assert reader.translate_back(sender.translate(text)) == text
 ```
 
-## Где заканчивается однозначность
+## Two readings of the same word
 
-У английских глаголов `ax` и `axe` одна и та же форма `axes`. Явная передача основы сохраняет это различие.
+Both `ax` and `axe` can produce `axes`. Passing an explicit lemma preserves the distinction.
 
 ```python
 from kl3_lab import ProductiveKL3
@@ -61,61 +59,61 @@ assert lang.decode_form(b) == ("axe", "third")
 assert lang.translate("axes") == a
 ```
 
-При автоматическом переводе [правила](morphology.py) сначала ищут слово среди 400 исходных форм. Для новых слов они проверяют варианты снятия окончаний, возврата конечной `e`, замены `i` на `y` и отмены удвоения согласной. Вариант принимается, только если прямое словообразование точно возвращает исходное написание. При нескольких совпадениях решает порядок правил. Если ни одно не подошло, слово принимается за начальную форму.
+The [analyzer](morphology.py) first checks the 400 familiar forms. For new words it tries stripping endings, restoring a final `e`, changing `i` back to `y` and undoing consonant doubling. It accepts a candidate only if generating the form reproduces the input exactly. Rule order breaks ties. If nothing fits, the word becomes its own base.
 
-Анализатор не устанавливает часть речи и не читает контекст. Например, он принимает `added` за форму от `ad`, а местоимение `this` разбирает как `thi + third`. Формы в смешанном регистре, числа, пунктуация и текст вне ASCII сохраняются через буквальную запись. API `encode_form` и `decode_form` работает с отдельной формой в нижнем регистре.
+The analyzer ignores context and part of speech. It takes `added` to come from `ad` and reads the pronoun `this` as `thi + third`. Mixed case, numbers, punctuation and non-ASCII text use a separate literal spelling. `encode_form` and `decode_form` work on single lowercase forms.
 
-## Контрольная выборка
+## Evaluation on unseen verbs
 
-[70 глаголов](../data/kl3_unseen_v1.tsv) размечены вручную. Ни одно из 280 написаний не совпадает с [исходными 400](../data/kl3_verbs_v1.tsv). Контрольный файл читает только [программа оценки](generalization.py). Отдельный тест запускает получателя без этого файла. У выдуманных слов оценивалось совпадение с заданной аналогией. Для правильных глаголов выбраны американские варианты, например `traveled`. Выборка небольшая и целевая.
+The [70 hand-labeled verbs](../data/kl3_unseen_v1.tsv) share no spelling with the [original 400 forms](../data/kl3_verbs_v1.tsv). The [evaluation](generalization.py) reads the held-out file for scoring. A [test](../tests/test_kl3_productive.py) runs a receiver without that file. Invented words follow specified analogies. Regular verbs use American spellings such as `traveled`. This small, deliberately chosen sample tests specific rules.
 
-| Группа | Генерация от заданной основы | Из них прошедшее время | Разбор изолированной формы |
-|---|---:|---:|---:|
-| 50 правильных | 150 / 150 | 50 / 50 | 186 / 200 |
-| 10 выдуманных | 30 / 30 | 10 / 10 | 38 / 40 |
-| 10 неправильных | 20 / 30 | 0 / 10 | 27 / 40 |
-| Всего | 200 / 210 | 60 / 70 | 251 / 280 |
+| Group | Generated from the lemma | Past tense alone | Correct lemma and role from spelling |
+| --- | ---: | ---: | ---: |
+| 50 regular | 150 / 150 | 50 / 50 | 186 / 200 |
+| 10 invented | 30 / 30 | 10 / 10 | 38 / 40 |
+| 10 irregular | 20 / 30 | 0 / 10 | 27 / 40 |
+| **Total** | **200 / 210** | **60 / 70** | **251 / 280** |
 
-При генерации оцениваются только три производные формы. При разборе учитываются все четыре написания, каждое предъявляется независимо. Угадать незнакомое исключение вроде `bend → bent` правилам не удалось. В JSON у каждой записи есть эталон, прогноз от заданной основы, угаданные основа и роль, оба автоматических перевода.
+Generation scores the three derived forms. Analysis scores all four spellings independently. The rules missed every unseen irregular past, including `bend → bent`. Each JSON row includes the reference, generated spelling, inferred lemma and role, and both automatic translations.
 
-## Что видно в открытом переводе
+## What the bare translation reveals
 
-В [обоих режимах](productive.py) последние две буквы обозначают роль. По совпадению остальной части перевода наблюдатель связал **356 из 420 пар** форм одного глагола на контрольной выборке. Ложных совпадений между разными глаголами не было. Остальные 64 пары потеряны из-за разбора. Из 9 660 пар с одинаковой ролью правильно связаны 9 042, ещё 682 пары разных ролей ошибочно объединены.
+In [both modes](productive.py) the last two letters mark the role. Matching the rest of the word linked **356 of 420 pairs** from the same verb, with no false matches. Analysis errors accounted for the other 64 pairs. Matching the marker linked 9,042 of the 9,660 pairs with the same role and incorrectly linked 682 pairs with different roles.
 
-* В `compact` каждая буква основы превращается в один постоянный слог. Это короткая запись, которая выдаёт повторения и сходство написаний.
-* В `siv` основа дополняется нулевыми байтами до кратности восьми и обрабатывается существующим [кодеком AES-SIV](../spelling.py) с отдельным производным ключом. Одинаковые основы сохраняют одинаковую запись. Служебные буквы `ia` не входят в сравнение первых слогов.
+- **Compact** maps each lemma letter to a fixed syllable. Repeated letters and shared spellings are easy to spot.
+- **SIV** pads the lemma with zero bytes to a multiple of eight, then uses the [AES-SIV codec](../spelling.py) with a separate derived key. Identical lemmas still yield identical roots. The comparison skips the fixed `ia` prefix.
 
-Для проверки лишнего сходства берём по одной явно заданной начальной форме всех 170 глаголов. Среди 4 093 пар разных основ одинаковой длины у 259 совпадает первая буква. Проверяем, можно ли заметить это по совпадению первого слога.
+Take one explicit base for each of the 170 lemmas. Among 4,093 equal-length pairs, 259 share the first English letter. How often does a matching first syllable predict this?
 
-| Режим | Верные совпадения | Ложные совпадения | Пропуски |
-|---|---:|---:|---:|
-| compact | 259 | 0 | 0 |
-| siv | 10 | 113 | 249 |
+| Mode | True matches | False matches | Missed matches |
+| --- | ---: | ---: | ---: |
+| Compact | 259 | 0 | 0 |
+| SIV | 10 | 113 | 249 |
 
-Числа относятся к одному ключу и одному признаку. Тест использует только равенство наблюдаемых строк. Он не оценивает все способы анализа. Демоключ известен, поэтому он не обеспечивает секретности.
+This comparison tests one feature under one public key. **SIV authenticates only the lemma.** Replacing one valid marker with another can change the decoded form. Word order and literal tokens are also outside that protection.
 
-**Граница защиты.** В режиме SIV проверку подлинности проходит только основа. Можно поменять один допустимый маркер роли на другой, и программа прочтёт другую форму этого глагола. Порядок слов и буквальная запись тоже не защищены. Вся лаборатория предназначена для опытов с языком.
+## What packet size reveals
 
-## Что видно только по размеру пакета
+Use the [KL2 size model](REPORT.md#what-packet-length-reveals) with one equally weighted word per packet. The `padded` control adds zero bytes to Compact before the hypothetical outer encryption. Round the lemma length up to a multiple of eight letters, allow two bytes per letter and add two for the role. This changes only the modeled size.
 
-Для сравнения [моделируем упаковку KL2](REPORT.md) по одному слову на пакет. Все строки равновероятны. Вариант `padded` добавляет к компактной записи нулевые байты перед внешним шифрованием. Размер соответствует округлению длины основы вверх до кратности восьми букв, по два байта на букву плюс два на роль. Сам перевод остаётся прежним. Это расчёт стоимости, новый формат пакета не создаётся.
+| Payload | Mean characters | Distinguishable pairs of 6,761 | Role bits | Extra role bits given length |
+| --- | ---: | ---: | ---: | ---: |
+| Original UTF-8 | 50.01 | 0 | 0.4985 | 0 |
+| Compact | 56.98 | 4,334 | 0.0101 | 0.8852 |
+| Padded | 66 | 0 | 0 | 0 |
+| SIV | 151 | 0 | 0 | 0 |
 
-| Вариант | Средний размер, знаков | Различимые пары из 6 761 равной исходной длины | Биты о роли | Дополнительные биты о роли при известной длине слова |
-|---|---:|---:|---:|---:|
-| Прямой UTF-8 | 50,01 | 0 | 0,4985 | 0 |
-| compact | 56,98 | 4 334 | 0,0101 | 0,8852 |
-| padded | 66 | 0 | 0 | 0 |
-| siv | 151 | 0 | 0 | 0 |
+`travel` and `hiking` each have six letters. Their inferred lemmas have six and four. Compact would give packets of 60 and 55 characters, enough to distinguish these two candidates.
 
-Например, у `travel` и `hiking` по шесть букв. Угаданные основы занимают шесть и четыре буквы. Поэтому в `compact` пакеты заняли бы 60 и 55 знаков. Если наблюдателю известны эти два варианта, размер позволяет их различить.
+All inferred lemmas here have two to seven letters, so the last two rows each have a constant size. Repeat the test on the [10,000-word inventory](../data/vocabulary_en_v1.txt), where longer lemmas occur and 377 spellings belong to the original table.
 
-Все угаданные основы в опыте содержат от двух до семи букв. Это объясняет постоянный размер в двух последних строках. Чтобы проверить более длинные основы, повторяем [контроль на 10 000 слов](../data/vocabulary_en_v1.txt). Из них 377 встречаются в старой таблице. Измеряем, насколько размер выдаёт принадлежность к ней.
+| Payload | Mean characters | Membership bits | Distinguishable pairs of 6,140,705 |
+| --- | ---: | ---: | ---: |
+| Original KL3 fixed | 69.19 | 0.23165 | 2,266,266 |
+| Compact | 61.11 | 0.03774 | 3,440,201 |
+| Padded | 69.60 | 0.01043 | 374,619 |
+| SIV | 156.99 | 0.01043 | 374,619 |
 
-| Вариант | Средний размер, знаков | Биты о принадлежности к таблице | Различимые пары из 6 140 705 |
-|---|---:|---:|---:|
-| Прежний KL3 fixed | 69,19 | 0,23165 | 2 266 266 |
-| compact | 61,11 | 0,03774 | 3 440 201 |
-| padded | 69,60 | 0,01043 | 374 619 |
-| siv | 156,99 | 0,01043 | 374 619 |
+Padding and SIV produced the same size measurements for membership and distinguishable pairs. Padding cost fewer characters. SIV also weakened the first-letter signal in the bare translation. Both left measurable length differences in the mixed inventory.
 
-**Вывод.** Для ограничения утечки через размер в этом опыте достаточно выравнивания. Оно почти не меняет средний размер относительно прежнего KL3. Если нужно показывать сам перевод и сохранять родство слов без прямого сопоставления первых букв, SIV справляется с проверенным признаком ценой более длинных слов. В обоих случаях остаётся утечка через длину на смешанном словаре.
+[Next study · Short syllabic words](SYLLABIC.md)

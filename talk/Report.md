@@ -1,206 +1,206 @@
-# Криптоланг. Что выдаёт форма слова?
+# Kryptolang · What does a word reveal?
 
-Можно ли сделать обратимый язык, в котором легко узнать родственные слова, и одновременно скрыть от наблюдателя, какие слова связаны? На примере Kryptolang я проверяю, что именно выдаёт запись под секретным ключом и что остаётся видно после шифрования.
+Can a language make related words easy for a learner to recognize while hiding the same relationship from an observer? Kryptolang lets us test what a keyed spelling reveals and what someone can still learn when only the size of an encrypted packet is visible.
 
-> Возьмём два сообщения одной длины — **go go** и **go do**. Чтобы без ключа различить их по открытому переводу KL3, достаточно сравнить два слова между собой. Это работает при любом ключе.
+> Consider two messages of equal length, **go go** and **go do**. To distinguish their bare KL3 translations, compare the two words within the message. This works under every key.
 
-### Постановка задачи
+### The question
 
-Привлекательное свойство языка состоит в том, что незнакомое слово можно прочесть при первом появлении. Отправитель и получатель знают правила и общую парольную фразу. Им не приходится заранее договариваться о переводе каждого нового глагола. Цена предсказуемости — повторяемость признаков, доступных и постороннему наблюдателю.
+A useful feature of a reversible language is the ability to read an unfamiliar word on first sight. The sender and reader share the rules and a passphrase. They can use a new verb immediately, without agreeing on a translation first. The regular patterns that make this possible are visible to other readers too.
 
-**Цель работы** — разделить три свойства. Обратимость означает точное восстановление исходной строки. Конфиденциальность требует скрывать содержание. Целостность требует обнаруживать несанкционированные изменения. Каждое свойство нуждается в отдельной проверке.
+We test three properties separately. **Reversibility** means recovering the exact input string. **Confidentiality** concerns what others can learn about its content. **Integrity** requires detecting unauthorized changes.
 
-### Что получает наблюдатель
+### What the observer receives
 
-| Опыт | Доступные данные | Проверяемый признак |
-|---|---|---|
-| Открытый KL3 | Перевод, границы слов и правила | Повторы, родство, окончания |
-| Изменение KL3 | Перевод и знакомый маркер | Примет ли получатель замену |
-| Длина пакета | Размер и два возможных слова | Можно ли исключить одно |
-| Произношение | Запись с ударением или без него | Какой профиль выбрал ключ |
+| Experiment | Available evidence | Question |
+| --- | --- | --- |
+| Bare KL3 | Words, boundaries and rules | Which roots and endings recur? |
+| Editing KL3 | A word and a known marker | Will the reader accept a change? |
+| Packet length | Size and two candidate words | Can we rule out one candidate? |
+| Pronunciation | Spelling with or without stress | Which profile did the key select? |
 
-Правила и алгоритмы публичны. В пределах одного опыта ключ неизменен. Наблюдателю не дают его значение. Для воспроизведения опубликованы отдельные учебные ключи. Ключ в демонстрациях — `kryptolang-demo`.
+The algorithms are public. The key stays fixed within each trial. The observer's decision rule has no access to it. We publish the practice keys for reproducibility. The examples below use `kryptolang-demo`.
 
-В проекте **KL3** служит лабораторией языковых правил. **KL2** — существующий формат, где отдельный метод шифрует и проверяет подлинность целого перевода. Для KL3 ниже рассчитан размер возможной упаковки с теми же накладными расходами. Готового формата зашифрованных пакетов KL3 в проекте нет.
+**KL3** is the language lab. **KL2** has a separate operation that encrypts and authenticates a complete translation. For KL3 we calculate what a packet would cost with the same overhead. The project implements no encrypted KL3 packet format.
 
-## Как ключ превращает основу в слово
+## How a key turns a lemma into a word
 
-Для английского глагола анализатор выбирает словарную форму, или лемму, и одну из четырёх ролей. Например, `went` получает пару `go + past`. Явное задание пары позволяет обойти неоднозначность. Корень зависит от леммы, последняя гласная — от роли. В режиме Syllabic получаем такую таблицу.
+The analyzer assigns each English verb a dictionary form, or lemma, and one of four roles. It reads `went` as `go + past`. A sender can also specify the pair explicitly. In Syllabic mode the lemma determines the root and the role determines its final vowel.
 
-| Форма | Основа | Роль | Корень | Маркер | Результат |
-|---|---|---|---|---|---|
+| English | Lemma | Role | Root | Marker | KL3 spelling |
+| --- | --- | --- | --- | --- | --- |
 | go | go | base | mofew | e | mofewe |
 | went | go | past | mofew | o | mofewo |
 | going | go | ing | mofew | u | mofewu |
 | goes | go | third | mofew | a | mofewa |
 
-### Нумерация и перестановка
+### Numbering and permuting the roots
 
-Присвоим буквам от a до z числа от 1 до 26. Читаем слева направо, начиная с нуля, по правилу x ← 26x + значение буквы. Затем вычитаем единицу. Для `go` получаем 7 × 26 + 15 − 1 = **196**. Начальные буквы a при таком способе сохраняются.
+Give letters a through z values 1 through 26. Start at zero, read left to right and update x ← 26x + the letter value. Subtract one at the end. For `go` this gives 7 × 26 + 15 − 1 = **196**. This numbering preserves leading letters a.
 
-В Syllabic основы длиной от одной до трёх букв занимают 26 + 26² + 26³ = **18 278** номеров. Пятибуквенный корень вида CVCVC, где C — согласная, V — гласная, даёт 19 × 95² = 171 475 вариантов. Для перестановки берётся квадрат 414² = 171 396. После добавления маркера слово занимает шесть букв.
+Lemmas with one to three letters occupy 26 + 26² + 26³ = **18,278** ranks. A five-letter root of the form CVCVC, where C is a consonant and V a vowel, allows 19 × 95² = 171,475 spellings. The permutation uses a square of 414² = 171,396 positions. Adding the role marker makes a six-letter word.
 
-Номер записывается двумя цифрами a и b по основанию r. Восемь раундов сети Фейстеля перемешивают их. Функция F зависит от ключа, ширины корня, номера раунда и правой цифры. Она вычисляется с помощью HMAC-SHA-256 [2].
+Write each rank as two digits a and b in base r. Eight Feistel rounds permute the digits. Each round function F uses HMAC-SHA-256 [2] with the key, root width, round number and right digit.
 
-> Прямой раунд даёт (u, v) = (b, (a + F(b)) mod r). Обратный раунд возвращает (a, b) = ((v − F(u)) mod r, u). Для обращения достаточно пройти раунды в обратном порядке.
+> A forward round gives (u, v) = (b, (a + F(b)) mod r). Its inverse is (a, b) = ((v − F(u)) mod r, u). Run the inverse rounds in reverse order to recover the input.
 
-Для `go` при демонстрационном ключе новый номер равен **108 974**. Ему соответствует `mofew`. Функция scrypt выводит из парольной фразы 32 байта при N = 32 768, r = 8, p = 1 [3]. Соль фиксирована для воспроизводимости языка. Одинаковые фразы создают одинаковый язык и на разных установках.
+With the demo key, `go` maps to rank **108,974** and root `mofew`. The lab derives 32 bytes from the passphrase with scrypt, using N = 32,768, r = 8 and p = 1 [3]. A fixed salt lets separate installations reproduce the same language.
 
-Обратимость следует из конструкции. Криптографическая стойкость этой реализации не доказана. Стандарт NIST SP 800-38G описывает другие конкретные алгоритмы сохранения формата [4].
+The inverse explains why the spelling is reversible. The security of this custom construction remains unproven. NIST SP 800-38G specifies separate format-preserving encryption algorithms [4].
 
-## Две проверки безопасности
+## Two tests for the bare translation
 
-### Можно ли узнать выбранное сообщение?
+### Which message did the sender choose?
 
-Отправитель подбрасывает честную монету. При одном исходе он переводит `go go`, при другом — `go do`. Оба исходных текста занимают пять байт, оба перевода в Syllabic — тринадцать. Наблюдатель получает один перевод и должен назвать исходный текст.
+The sender flips a fair coin to pick `go go` or `go do`. Both inputs take five bytes and both Syllabic translations take thirteen. The observer receives one translation and must name the original message.
 
-| Исходный текст | Пример перевода | Правило решения |
-|---|---|---|
-| go go | mofewe mofewe | Слова одинаковы |
-| go do | mofewe gihame | Слова различаются |
+| Input | Example translation | Decision rule |
+| --- | --- | --- |
+| go go | mofewe mofewe | The two words match |
+| go do | mofewe gihame | The two words differ |
 
-Для фиксированного ключа одна и та же форма всегда даёт одно слово. Разные леммы `go` и `do` имеют разные номера и разные корни, поскольку перестановка обратима. Перестановка порядка слов сохраняет отношение равенства. Значит, наблюдатель отвечает правильно с вероятностью 1. При случайном выборе вероятность равна ½.
+A fixed key always gives the same spelling for the same form. The distinct lemmas `go` and `do` have different ranks, so a reversible permutation must give them different roots. Reordering the words preserves equality. The observer therefore succeeds with probability 1. Random guessing succeeds with probability ½.
 
-> Для этой пары сообщений выигрыш по вероятности успеха равен **1 − ½ = ½**. До наблюдения выбор содержал один бит неопределённости. После наблюдения осталось ноль бит [1]. Знать перевод каждого слова не требуется.
+> The gain in success probability is **1 − ½ = ½**. Before seeing the translation the observer faces one bit of uncertainty. After the comparison, zero bits remain [1]. The observer never has to translate an individual word.
 
-### Можно ли изменить смысл?
+### Will the reader accept a change in meaning?
 
-Пусть наблюдателю известен перевод `did` — `gihamo`. Он видит, что за прошедшее время отвечает последнее `o`. Заменив в `mofewe` букву `e` на `o`, получаем допустимое `mofewo`. Получатель восстанавливает `went` вместо `go`. Проверка допустимости формы проходит успешно. Секретный ключ для копирования маркера не нужен.
+Suppose the observer knows that `did` translates to `gihamo` and that the final `o` marks the past. Replacing the `e` of `mofewe` with `o` gives a valid form, `mofewo`. The reader recovers `went` in place of `go`. A spelling check accepts both words. Copying that marker requires no key.
 
-### Контроль с настоящим пакетом KL2
+### A control with a real KL2 packet
 
-Вызов `Kryptolang.encrypt` упаковывает перевод KL2 с помощью AES-256-GCM. Используются отдельный ключ, случайное 12-байтовое значение nonce, версия в качестве связанных данных и 16-байтовая метка подлинности. Для одного ключа значения nonce должны оставаться уникальными [5].
+By default, `Kryptolang.encrypt` seals the complete KL2 translation with AES-256-GCM. It uses a separate key, a random 12-byte nonce, the version as associated data and a 16-byte authentication tag. GCM requires nonce uniqueness under each key [5].
 
-Программа `python -m kl3_lab.defense` дважды шифрует строку `go go`. В проверочном запуске получились два разных пакета по 59 знаков. Оба корректно прочитались. Изменение одного бита шифротекста привело к ошибке проверки метки. Опыт проверяет конкретный пример работы API. Защиту от повторной доставки корректного пакета он не проверяет.
+The command `python -m kl3_lab.defense` encrypts `go go` twice. In the control run, the two packets differed and each took 59 characters. Both decoded correctly. Changing one ciphertext bit caused authentication to fail. The reader keeps no record of earlier packets, so replaying a valid packet still works.
 
-## Что удалось сохранить в коротких словах
+## What survives in a shorter word?
 
-Для проверки использованы 70 глаголов вне исходной таблицы, по четыре формы каждого. Отдельно взяты 10 000 слов из словаря проекта и английский рассказ из 1 000 слов с повторами. Считаются буквы вместе с грамматическим окончанием. Пробелы, пунктуация и упаковка исключены.
+The study uses four forms of each of 70 verbs outside the original table, the 10,000-word project inventory and a 1,000-word English story. Repeated words count each time in the story. Letter counts include grammatical endings and exclude spaces, punctuation and packet framing.
 
-| Выборка | Английский | Compact | Syllabic | Фонетика | SIV |
-|---|---|---|---|---|---|
-| 280 форм | 6,28 | 11,45 | 8,21 | 8,21 | 82,00 |
-| 10 000 слов | 6,93 | 14,58 | 9,98 | 9,98 | 86,45 |
-| Рассказ | 4,364 | 10,192 | 7,697 | 7,697 | 82,676 |
+| Sample | English | Compact | Syllabic | Phonetic | SIV |
+| --- | --- | --- | --- | --- | --- |
+| 280 forms | 6.28 | 11.45 | 8.21 | 8.21 | 82.00 |
+| 10,000 words | 6.93 | 14.58 | 9.98 | 9.98 | 86.45 |
+| Story | 4.364 | 10.192 | 7.697 | 7.697 | 82.676 |
 
-Средняя длина в рассказе увеличилась на **3,333 буквы**, или **76,4 %** относительно английского. По сравнению с Compact она уменьшилась на 24,5 %. В диапазон 6–10 букв попали 958 из 1 000 слов. Границы длин подбирались с учётом этих материалов.
+Syllabic added **3.333 letters per story word**, a **76.4%** increase over English. It used 24.5% fewer letters than Compact. Of 1,000 words, 958 fell between 6 and 10 letters. These samples informed the choice of length groups.
 
-### Восстановление написания и разбор слова
+### Recovering a spelling and identifying its lemma
 
-Все четыре фонетических профиля восстановили 280 из 280 написаний, каждую словарную запись и рассказ целиком. Анализатор правильно определил лемму вместе с ролью в **251 из 280** случаев. Например, у `ax` и `axe` возможна форма `axes`. Даже если программа выберет другую основу, восстановленное написание может остаться правильным.
+All four sound profiles recovered every held-out spelling, each inventory entry and the full story. The analyzer identified both lemma and role correctly in **251 of 280** cases. For instance, `ax` and `axe` can both produce `axes`. An unexpected choice of lemma can still give the right spelling.
 
-У каждого глагола четыре формы образуют шесть пар. Всего есть 70 × 6 = 420 родственных пар. Сравнение корней выявило **356 из 420** пар, пропустило 64 и ни разу не связало разные глаголы. Так наблюдатель получает сведения о родстве, даже не зная переводов.
+Four forms of a verb make six unordered pairs. That gives 70 × 6 = 420 related pairs. Matching roots linked **356 of 420**, missed 64 and never linked two different verbs in this sample. An observer can recover much of the family structure without knowing any translations.
 
-### Что меняет перестановка целой основы
+### What changes when we permute an entire lemma?
 
-Для 170 различных лемм нашлось 4 093 пары одинаковой длины. Усредним результаты по восьми ключам. Если первые английские буквы совпадали, две первые буквы корней Compact совпадали в 100 % случаев. Если различались — в 0 %. Причина в побуквенной замене. В Syllabic эти частоты равны **0,92 % и 1,15 %**. Здесь проверен один конкретный признак сходства.
+Among 170 distinct lemmas, 4,093 pairs had the same English length. We averaged the results over eight keys. When the English first letters matched, the first two letters of the Compact roots matched 100% of the time. When the initials differed, the rate was 0%. Compact assigns a fixed syllable to each letter. In Syllabic, the corresponding rates were **0.92% and 1.15%**. This comparison tests one specific feature.
 
-Для сравнения в режиме SIV детерминированное аутентифицированное шифрование применяется к дополненной лемме [6]. Длина растёт в том числе из-за слоговой записи байтов. Грамматический маркер и порядок слов остаются вне этой защиты.
+For comparison, SIV applies deterministic authenticated encryption to a padded lemma [6]. Spelling the encrypted bytes as syllables contributes to its length. The role marker and word order remain outside that protection.
 
-## Что можно узнать по размеру пакета
+## What can packet size reveal?
 
-Предположим, что наблюдатель знает два возможных английских слова одинаковой длины. Он видит лишь число знаков в пакете. Если размеры различаются, он узнаёт выбранное слово. Такой опыт изолирует различие, которое вносит сам перевод.
+The observer knows two possible English words of the same length and sees only the packet's character count. If the sizes differ, that count identifies the chosen word. Holding the English length constant isolates the effect of translation.
 
-### От перевода к размеру
+### From a translation to a packet size
 
-Пусть B — число байтов перевода после возможного дополнения. В модели KL2 прибавляем 12 байтов nonce и 16 байтов метки [5]. Код проекта использует Base64 без знаков заполнения и префикс `kl2.`. Обозначение ⌈x⌉ означает округление вверх.
+Let B be the number of bytes after any padding. The KL2 model adds a 12-byte nonce and a 16-byte tag [5]. The program uses unpadded Base64 and the four-character prefix `kl2.`. The ceiling brackets mean round up to the nearest integer.
 
-> S = 4 + ⌈4 × (12 + B + 16) / 3⌉. У `travel` и `hiking` по шесть букв. В Syllabic получаем `gutfudinze` и `bomwakhu`. Без дополнения это 55 и 52 знака в модели пакета.
+> S = 4 + ⌈4 × (12 + B + 16) / 3⌉. Both `travel` and `hiking` have six letters. Syllabic gives `gutfudinze` and `bomwakhu`. Without extra padding, their modeled packets take 55 and 52 characters.
 
-На 280 формах имеется 6 761 неупорядоченная пара одинаковой исходной длины. До группировки длин при минимуме в пять букв на корень различимы 4 312 пар. После объединения соседних длин основ в группы различимы **2 489 пар (36,81 %)**. Плата за это в рассказе — в среднем около 0,35 дополнительной буквы на слово.
+There are 6,761 unordered pairs of equal English length among the 280 forms. Using the smallest widths with at least five letters per root separated 4,312 pairs. Grouping adjacent lemma lengths reduced that to **2,489 pairs (36.81%)**. In the story the cost was about 0.35 extra letters per word.
 
-Пусть F — роль, L — исходная длина. Насколько размер пакета S уменьшает неопределённость роли при известном L? Разность H(F | L) − H(F | L, S) снизилась с **0,869 до 0,429 бита**. Это условная взаимная информация [1]. Все 280 наблюдений имеют одинаковый вес.
+Let F be the role and L the English length. How much does seeing S reduce uncertainty about F once L is known? The conditional mutual information H(F | L) − H(F | L, S) fell from **0.869 to 0.429 bits** [1]. Each of the 280 observations has equal weight.
 
-### Помогает ли дополнение перед шифрованием?
+### What does padding buy?
 
-Дополним каждое слово нулевыми байтами до ближайшего кратного шагу, оставляя уже кратные длины без изменения. Сравним с тем же опытом на словаре, где 6 140 705 пар имеют одинаковую исходную длину. В таблице приведены средний размер пакета в знаках и число различимых пар.
+Add zero bytes up to the next multiple of a chosen step. Leave aligned lengths unchanged. Repeat the comparison on the inventory, where 6,140,705 pairs have equal English length. Each size below is a mean in characters. The pair counts show how often the sizes differ.
 
-| Шаг | 280 форм, размер | Пар из 6 761 | Словарь, размер | Пар из 6 140 705 |
-|---|---|---|---|---|
-| Без дополнения | 52,41 | 2 489 | 54,90 | 2 556 311 |
-| 8 байт | 54,28 | 1 719 | 58,69 | 1 426 475 |
-| 10 байт | 55,00 | 0 | 58,52 | 781 712 |
-| 16 байт | 63,00 | 0 | 63,47 | 8 581 |
+| Step | 280 forms, size | Pairs of 6,761 | Inventory, size | Pairs of 6,140,705 |
+| --- | --- | --- | --- | --- |
+| None | 52.41 | 2,489 | 54.90 | 2,556,311 |
+| 8 bytes | 54.28 | 1,719 | 58.69 | 1,426,475 |
+| 10 bytes | 55.00 | 0 | 58.52 | 781,712 |
+| 16 bytes | 63.00 | 0 | 63.47 | 8,581 |
 
-На малой выборке все переводы занимают от 6 до 10 букв. Шаг 10 приводит их к общей длине. В словаре встречаются слова до 19 букв. При том же шаге различимы **12,73 %** пар. Шаг 20 даёт единый размер в 68 знаков на этом словаре. В более длинном сообщении границы групп будут другими. Все расчёты здесь относятся к передаче одного слова за раз.
+Every held-out translation has 6–10 letters. A 10-byte step equalizes their lengths. The inventory includes words up to 19 letters, so the same step leaves **12.73%** of its pairs distinguishable. A 20-byte step gives all inventory words a 68-character packet. Whole sentences cross different boundaries. These figures apply to one word per packet.
 
-## Зачем в опыте нужна фонетика
+## Why add pronunciation rules?
 
-Введём четыре набора правил чтения. Они определяют допустимые согласные, их сочетания, произношение некоторых букв и место ударения. Возникает новый вопрос. Если правила зависят от ключа, можно ли установить хотя бы часть сведений о ключе, просто читая слова?
+Four sound profiles govern the allowed consonants, consonant clusters, readings of certain letters and position of stress. When the key selects the profile, can someone learn a property of that key just by reading the words?
 
-### Одно слово при четырёх профилях
+### One word in four profiles
 
-В этой таблице я принудительно выбираю каждый профиль при одном и том же демонстрационном ключе. Прописными буквами выделен ударный слог. В записи, которую получает декодер, дефисы и указания ударения отсутствуют.
+Here we select each profile manually with the same demo key. Capital letters mark the stressed syllable. The decoder receives plain letters without hyphens or stress marks.
 
-| Профиль | flarn | Нет буквы | Сочетаний | Ударный слог |
-|---|---|---|---|---|
-| initial | LUN-tef-lo | x | 157 | Первый |
-| penult | cer-VIX-ko | w | 158 | Предпоследний |
-| final | fe-ve-te-MU | j | 157 | Последний |
-| heavy | QO-di-fy-go | h | 152 | Последний закрытый* |
+| Profile | flarn | Omitted | Clusters | Stressed syllable |
+| --- | --- | --- | --- | --- |
+| initial | LUN-tef-lo | x | 157 | First |
+| penult | cer-VIX-ko | w | 158 | Second to last |
+| final | fe-ve-te-MU | j | 157 | Last |
+| heavy | QO-di-fy-go | h | 152 | Last closed syllable* |
 
-*Если закрытых слогов нет, в профиле heavy ударение падает на первый слог.*
+*If every syllable is open, the heavy profile stresses the first one.*
 
-Слог имеет вид CV или CVC. Последний слог всегда открыт. Программа исключает удвоенные согласные на стыках и некоторые трудные сочетания. Из 20 возможных начальных согласных в каждом профиле остаётся 19. Внутри корня допускается шесть гласных. Четыре из пяти обычных гласных кодируют роли в конце слова.
+A syllable is CV or CVC. The final syllable is always open. The rules exclude doubled consonants across syllable boundaries and selected clusters. Each profile allows 19 of the 20 possible initial consonants. Roots may contain six vowels. Four of the five vowels a, e, i, o and u mark the roles at the end of a word.
 
-### Почему длина сохранилась
+### Why the lengths stay the same
 
-После первой согласной в корне идут группы VC или VCC. Пусть p — число допустимых соседних согласных, T(n) — число продолжений длины n. Первая группа даёт либо 6 × 19 вариантов, либо 6 × p. Отсюда следует рекуррентное соотношение.
+After the first consonant, the root consists of VC or VCC groups. Let p count allowed pairs of adjacent consonants and T(n) count possible tails of length n. The first group gives either 6 × 19 or 6 × p options.
 
-> T(0) = 1, T(1) = 0, T(2) = 114. При n ≥ 3 имеем T(n) = 114 T(n − 2) + 6p T(n − 3). Корней длины w получается 19 T(w − 1).
+> T(0) = 1, T(1) = 0 and T(2) = 114. For n ≥ 3, T(n) = 114 T(n − 2) + 6p T(n − 3). The number of roots of width w is 19 T(w − 1).
 
-Этого хватает для прежних классов длины. Программа проверяет вместимость для каждого блока от 1 до 64 букв. В каждом профиле 10 000 слов дали 10 000 различных формальных транскрипций. На странице `listen.html` можно прослушать 128 синтетических примеров. Различимость речи для человека требует отдельного исследования.
+This is enough to keep the Syllabic length groups. The program checks capacity for every block length from 1 to 64 letters. In each profile the 10,000 inventory words yielded 10,000 distinct phonetic transcriptions. The page `listen.html` offers 128 synthesized examples. Whether people can hear those differences requires a separate study.
 
-## Сколько выдаёт ударение
+## How much does stress reveal?
 
-В автоматическом режиме два старших бита результата HMAC-SHA-256 с отдельной меткой выбирают один профиль P для всего ключа K. В опыте собираем по 16 демонстрационных ключей на профиль. Берём 170 лемм, сортируем их по SHA-256 и делим на десять непересекающихся групп по 17. Для каждого ключа используем одни и те же группы.
+In automatic mode the top two bits of a separately labeled HMAC-SHA-256 output select one profile P for a key K. We collect 16 demo keys per profile, sort 170 lemmas by SHA-256 and divide them into ten disjoint batches of 17. Every key uses the same batches.
 
-В каждой группе берём первые 1, 2, 4, 8 или 16 лемм в начальной форме. Последняя лемма группы не участвует. Для каждого слова наблюдатель оставляет профили, которые допускают его буквы и сочетания. Во втором опыте он также знает точную позицию ударения. Наборы совместимых профилей пересекаются. Оригиналы слов для этого не нужны.
+Take the first 1, 2, 4, 8 or 16 base forms in each batch. The last lemma stays unused. For each word, keep the profiles that allow its letters and consonant clusters. The second test also supplies the exact stress position. Intersect the candidate sets across words. The observer never sees the English originals.
 
-> Написание `resobu` подходит всем четырём профилям. При разметке `re-so-BU` последний слог ударный. У слова нет закрытых слогов. Правила оставляют только профиль **final**.
+> All four profiles allow `resobu`. The reading `re-so-BU` stresses the last syllable. Since the word has no closed syllables, only **final** fits.
 
-| Слов | Только запись | Доля | Ещё и ударение | Доля |
-|---|---|---|---|---|
-| 1 | 56 / 640 | 8,75 % | 446 / 640 | 69,69 % |
-| 2 | 135 / 640 | 21,09 % | 565 / 640 | 88,28 % |
-| 4 | 301 / 640 | 47,03 % | 622 / 640 | 97,19 % |
-| 8 | 534 / 640 | 83,44 % | 637 / 640 | 99,53 % |
-| 16 | 632 / 640 | 98,75 % | 640 / 640 | 100 % |
+| Words | Spelling alone | Share | With exact stress | Share |
+| --- | --- | --- | --- | --- |
+| 1 | 56 / 640 | 8.75% | 446 / 640 | 69.69% |
+| 2 | 135 / 640 | 21.09% | 565 / 640 | 88.28% |
+| 4 | 301 / 640 | 47.03% | 622 / 640 | 97.19% |
+| 8 | 534 / 640 | 83.44% | 637 / 640 | 99.53% |
+| 16 | 632 / 640 | 98.75% | 640 / 640 | 100% |
 
-Таблица считает случаи с единственным кандидатом. Например, на 16 записях без ударения ещё в восьми случаях осталось два кандидата. Случайный выбор между ними дал бы в среднем четыре дополнительных попадания и ожидаемую точность **99,375 %**.
+The table counts trials with exactly one candidate. After 16 spellings without stress, eight trials still have two candidates. Guessing between them adds four correct answers on average, for an expected success rate of **99.375%**.
 
-### Что означают два бита
+### What two bits mean
 
-Профиль однозначно задан ключом, поэтому I(K, P) = H(P) ≤ 2 бита. В сбалансированной выборке H(P) = 2. Пусть C — оставшийся набор профилей. Поскольку правильный профиль всегда в C, условная энтропия H(P | C) не превосходит среднего log₂ |C| [1]. Получаем нижнюю оценку I(P, C) ≥ 2 − E[log₂ |C|] для этой выборки.
+The key determines the profile, so I(K, P) = H(P) ≤ 2 bits. In this balanced sample H(P) = 2. Let C be the remaining set of profiles. Since C always contains the correct one, H(P | C) cannot exceed the mean of log₂ |C| [1]. This gives the bound I(P, C) ≥ 2 − E[log₂ |C|] for the sample.
 
-По одному слову оценка равна **0,507 бита** для записи и **1,697 бита** с ударением. Два бита ограничивают информацию в самом профиле. По всему тексту могут быть видны и другие свойства ключа. Ключи и группы используются повторно, поэтому 640 наблюдений зависимы.
+For one word the lower bound is **0.507 bits** from spelling and **1.697 bits** with stress. Two bits limit the information in the profile label alone. The text may reveal other properties of the key. Reusing keys and batches makes the 640 observations dependent.
 
-## Итоги и границы результата
+## Conclusions and limits
 
-> Криптографическая ценность Криптоланга — возможность измерить, сколько информации сохраняют полезные языковые правила. Повторы позволяют отличать сообщения, корни выдают родство форм, а произношение помогает определить признак ключа.
+> Repetition distinguishes messages. Roots link related forms. Stress helps identify a property of the key. The same patterns that help someone learn a language can also help an observer.
 
-### Что следует из опытов
+### Implications for design
 
-**Для языка** полезна перестановка целых основ. Она сохранила общий корень и ослабила признак сходства первых букв. Плотная запись номера и однобуквенный маркер сократили слова по сравнению с Compact. Если профиль нужен ради звучания, его можно задать открыто и независимо от секретного ключа. Тогда сам выбор профиля не будет сообщать информацию о ключе.
+**Language.** Permuting whole lemmas preserved shared roots and weakened the first-letter signal. Compact numbering and a one-vowel marker shortened words compared with the Compact encoding. A public pronunciation setting chosen independently of the secret key removes the link between the key and that setting.
 
-**Для передачи секретов** требуется аутентифицированное шифрование полного сообщения [5]. Повторяемые слова и заменяемые окончания делают открытый KL3 непригодным для самостоятельной защиты переписки. Число раундов и длина выведенного ключа сами по себе не доказывают стойкость. Сила парольной фразы также имеет значение.
+**Private messages.** Bare KL3 exposes repetition and accepts changes to endings. A private message needs authenticated encryption over the entire translation [5]. Packet length still deserves separate consideration. Neither the number of rounds nor the length of a derived key establishes security on its own. Passphrase strength also matters.
 
-**Для продолжения исследования** стоит измерить размеры целых предложений на новом корпусе и проверить, как ошибки в разметке ударения влияют на распознавание профиля. Нужен отдельный опыт со слушателями. Здесь измерялись формальные правила и заданное ударение. Ни стойкость к восстановлению ключа, ни естественность речи не оценивались.
+**Further work.** Measure whole sentences on a fresh corpus. Test how errors in stress annotation affect profile recognition. A listening study could evaluate intelligibility. These experiments used formal rules and exact stress positions. They did not evaluate naturalness or resistance to key recovery.
 
-### Как воспроизвести
+### Reproduce the measurements
 
-Из корня проекта в окружении Python запустить `python -m kl3_lab.defense` для демонстрации, `python -m kl3_lab --syllabic` для сравнения длин и `python -m kl3_lab --phonetic --json` для полного опыта с профилями. Данные и детальные результаты лежат в `data/` и `talk/results.json`. Порядок запуска есть в `talk/README.md`.
+From the repository root, run `python -m kl3_lab.defense` for the demonstration, `python -m kl3_lab --syllabic` for lengths and `python -m kl3_lab --phonetic --json` for the full profile study. See `data/` for the inputs, `talk/results.json` for the measurements and `talk/README.md` for setup.
 
-### Литература и стандарты
+### References and standards
 
-[1] C. E. Shannon. [Communication Theory of Secrecy Systems](https://doi.org/10.1002/j.1538-7305.1949.tb00928.x). Bell System Technical Journal, 28(4), 1949, с. 656–715. Неопределённость сообщения и ключа.
+[1] C. E. Shannon. [Communication Theory of Secrecy Systems](https://doi.org/10.1002/j.1538-7305.1949.tb00928.x). Bell System Technical Journal, 28(4), 1949, pp. 656–715. Message and key uncertainty.
 
-[2] H. Krawczyk, M. Bellare, R. Canetti. [RFC 2104, § 2](https://www.rfc-editor.org/rfc/rfc2104.html#section-2). Определение HMAC, 1997.
+[2] H. Krawczyk, M. Bellare and R. Canetti. [RFC 2104, section 2](https://www.rfc-editor.org/rfc/rfc2104.html#section-2). Definition of HMAC, 1997.
 
-[3] C. Percival, S. Josefsson. [RFC 7914, §§ 2 и 6](https://www.rfc-editor.org/rfc/rfc7914.html#section-2). Функция выработки ключа scrypt, 2016.
+[3] C. Percival and S. Josefsson. [RFC 7914, sections 2 and 6](https://www.rfc-editor.org/rfc/rfc7914.html#section-6). The scrypt key derivation function, 2016.
 
-[4] M. Dworkin. [NIST SP 800-38G](https://doi.org/10.6028/NIST.SP.800-38G). Шифрование с сохранением формата, 2016.
+[4] M. Dworkin. [NIST SP 800-38G](https://doi.org/10.6028/NIST.SP.800-38G). Methods for format-preserving encryption, 2016.
 
-[5] D. McGrew. [RFC 5116, §§ 5.1–5.2](https://www.rfc-editor.org/rfc/rfc5116.html#section-5.2). Интерфейс AEAD и параметры AES-GCM, 2008.
+[5] D. McGrew. [RFC 5116, sections 5.1 and 5.2](https://www.rfc-editor.org/rfc/rfc5116.html#section-5.2). Authenticated encryption and AES-GCM parameters, 2008.
 
-[6] D. Harkins. [RFC 5297, § 4](https://www.rfc-editor.org/rfc/rfc5297.html#section-4). Детерминированное шифрование AES-SIV, 2008.
+[6] D. Harkins. [RFC 5297, section 4](https://www.rfc-editor.org/rfc/rfc5297.html#section-4). Deterministic authenticated encryption with AES-SIV, 2008.
